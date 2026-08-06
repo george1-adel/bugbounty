@@ -1,5 +1,5 @@
 ---
-name: dependency_cve
+name: dependency
 description: Known-CVE dependency / supply-chain (SCA) detection, exploitation, and validation — components with publicly disclosed vulnerabilities
 ---
 
