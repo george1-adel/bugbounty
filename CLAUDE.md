@@ -123,6 +123,30 @@ Sub-agent types live in `.claude/agents/` — one per vulnerability class (`sqli
 `knowledge-base/vulnerabilities/<class>/` directory it will load — check there if you're unsure
 which specialist fits a given surface.
 
+### Matching a recon lead to a specialist
+
+`recon-agent` can't spawn anyone — it has no `Agent` tool. The decision to spawn a given
+specialist is yours, and you make it while building the Checkpoint 1 dispatch plan, right after
+`recon-agent` reports back. `recon-agent`'s own suggested tag on a lead (e.g. "SSRF suspect") is a
+starting hypothesis, not the final word — verify it by checking the candidate specialist's own
+`knowledge-base/vulnerabilities/<class>/README.md` **Attack Surface** section: if the lead's shape
+matches what that section describes, the match holds; if it's only a loose resemblance, don't force
+the label — it likely belongs to a different specialist, or none yet.
+
+**Worked example — SSRF.** `knowledge-base/vulnerabilities/ssrf/README.md`'s Attack Surface
+section describes: direct URL parameters (`url=`, `uri=`, `link=`, `src=`, `destination=`,
+`path=`, `endpoint=`), file-import/upload-from-URL features, HTML-to-PDF/document-export features,
+webhook/callback URL fields, third-party integrations, and headers like `Referer` /
+`X-Forwarded-*` / `Host`. If a recon lead matches one of these shapes — an "export to PDF"
+endpoint, an avatar-from-URL upload, a webhook configuration field — propose `ssrf-agent` against
+that exact endpoint/parameter in the Checkpoint 1 plan. A bare `id=` parameter, by contrast,
+doesn't match this shape at all — don't route it to `ssrf-agent` just because recon flagged
+"something with a parameter."
+
+Apply the same cross-check for every other class as its `knowledge-base/vulnerabilities/<class>/`
+README gets filled in — this file only documents SSRF as the worked example, not because SSRF is
+special-cased in the logic.
+
 Rules for spawning:
 - **Scope each task narrowly and concretely.** Name the exact endpoint(s), parameter(s), or code
   paths recon actually found. "Test the API for IDOR" is not a task; "Test `GET

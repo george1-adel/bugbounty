@@ -1,0 +1,33 @@
+# SSRF-prone parameter names — use for parameter mining (arjun/x8) and for
+# grepping Wayback Machine / gau output to find old SSRF-relevant endpoints.
+url
+uri
+link
+src
+destination
+path
+endpoint
+proxy
+fetch
+callback
+webhook
+redirect
+next
+target
+dest
+out
+data
+feed
+host
+image
+avatar
+file
+document
+import
+load
+page
+site
+domain
+return
+continue
+window
