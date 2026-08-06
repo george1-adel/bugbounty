@@ -1,0 +1,70 @@
+# Extensions worth fuzzing on any file-upload endpoint, grouped by stack.
+# One per line; feed directly to ffuf/wfuzz/Burp Intruder extension lists.
+
+# --- PHP ---
+php
+php2
+php3
+php4
+php5
+php6
+php7
+phtml
+phtm
+pht
+phps
+phpt
+phar
+pgif
+inc
+shtml
+
+# --- ASP / ASP.NET ---
+asp
+aspx
+ashx
+asmx
+cer
+asa
+config
+
+# --- Java / JSP ---
+jsp
+jspx
+jsw
+jsv
+jspf
+war
+
+# --- ColdFusion ---
+cfm
+cfml
+cfc
+dbm
+
+# --- generic script runners ---
+pl
+py
+rb
+cgi
+
+# --- server config files (context-dependent execution) ---
+htaccess
+
+# --- client-side / parser-abuse formats ---
+svg
+gif
+html
+htm
+js
+wasm
+webp
+avif
+xml
+xlsx
+pptx
+csv
+zip
+avi
+mov
+scf
