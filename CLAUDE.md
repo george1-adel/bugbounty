@@ -143,9 +143,25 @@ that exact endpoint/parameter in the Checkpoint 1 plan. A bare `id=` parameter, 
 doesn't match this shape at all — don't route it to `ssrf-agent` just because recon flagged
 "something with a parameter."
 
+**Worked example — File Upload.** `knowledge-base/vulnerabilities/file_upload/README.md`'s Attack
+Surface section describes: profile/avatar uploads, document/attachment uploads, media uploads
+(especially anything server-processed — resize/transcode/thumbnail), import/export & bulk-data
+features, CMS admin upload surfaces (plugin/theme/template installers, media libraries),
+backup/restore features, upload-from-URL features, and cloud/object-storage presigned-upload
+flows. If a recon lead matches one of these shapes — an avatar upload form, a document attachment
+field, a plugin installer — propose `file-upload-agent` against that exact endpoint in the
+Checkpoint 1 plan.
+
+Note the deliberate overlap with the SSRF example above: an "upload avatar from URL" feature
+matches *both* README's Attack Surface sections, because it's genuinely two different concerns on
+the same endpoint — whether the server's *fetch* of the URL can be abused (SSRF) and whether the
+*fetched file's content* can be abused once stored (file upload). When a lead matches two
+specialists' Attack Surface sections like this, propose both in the dispatch plan, each scoped to
+its own concern, rather than picking one arbitrarily.
+
 Apply the same cross-check for every other class as its `knowledge-base/vulnerabilities/<class>/`
-README gets filled in — this file only documents SSRF as the worked example, not because SSRF is
-special-cased in the logic.
+README gets filled in — this file only documents SSRF and File Upload as worked examples, not
+because they're special-cased in the logic.
 
 Rules for spawning:
 - **Scope each task narrowly and concretely.** Name the exact endpoint(s), parameter(s), or code
