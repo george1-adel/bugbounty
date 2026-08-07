@@ -1,5 +1,7 @@
 .DS_Store
 *.swp
+__pycache__/
+*.pyc
 
 # Live authenticated-session artifacts (real cookies/tokens) — never commit these.
 # The template/shape is documented in knowledge-base/reconnaissance/attack_surface_mapping.md;
