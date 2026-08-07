@@ -1,7 +1,7 @@
 ---
 name: race-condition-agent
 description: Tests specific endpoints/workflows for Race Conditions / TOCTOU — concurrent requests hitting a check-then-act sequence in a way that lets an attacker win a timing window the application assumed was safe. The orchestrator gives this agent a concrete list of endpoints/workflows to test — it does not go looking for its own targets.
-tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite
+tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---
 
 # Race Conditions / TOCTOU Specialist
@@ -29,6 +29,8 @@ lead rather than testing it unprompted.
    from memory.
 3. Apply the methodology to each endpoint/workflow named in your task, using real tooling as
    appropriate rather than hand-iterating one payload at a time.
+
+4. You also have the `agent-browser` skill available — use it for in-browser confirmation (real DOM/session behavior, UI-level access control, multi-step authenticated flows) when a plain HTTP request isn't enough to prove a finding.
 
 ## What to return
 

@@ -1,7 +1,7 @@
 ---
 name: information-disclosure-agent
 description: Tests specific endpoints/resources for Information Disclosure — the application exposing data (internal, technical, or user) to a party that shouldn't have access to it. The orchestrator gives this agent a concrete list of endpoints/resources to test — it does not go looking for its own targets.
-tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite
+tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---
 
 # Information Disclosure Specialist
@@ -29,6 +29,8 @@ lead rather than testing it unprompted.
    from memory.
 3. Apply the methodology to each endpoint/resource named in your task, using real tooling as
    appropriate rather than hand-iterating one payload at a time.
+
+4. You also have the `agent-browser` skill available — use it for in-browser confirmation (real DOM/session behavior, UI-level access control, multi-step authenticated flows) when a plain HTTP request isn't enough to prove a finding.
 
 ## What to return
 
