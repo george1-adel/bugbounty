@@ -1,16 +1,6 @@
 ---
 name: dependency-confusion-router
-description: AI Skill router responsible for identifying the target technology stack, loading shared methodology, selecting the correct language module, and coordinating the complete Dependency Confusion analysis workflow.
-version: 1.0.0
-type: router
-entrypoint: true
-category: Bug Bounty
-tags:
-  - dependency-confusion
-  - supply-chain
-  - package-manager
-  - bug-bounty
-  - ai-skill
+description: AI Skill router responsible for identifying the target technology stack, loading shared methodology, selecting the correct language module, and coordinating the complete Dependency Confusion analysis 
 ---
 
 # Module Purpose
