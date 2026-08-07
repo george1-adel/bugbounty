@@ -9,6 +9,35 @@ description: Attack surface mapping methodology used by recon-agent before any v
 methodology goes — the structure below is a starting point, replace/extend the bracketed
 sections with your own approach and preferred tools.
 
+## How Recon Starts (by Scope Type)
+
+How `recon-agent` gets to work depends on the engagement's scope type (`CLAUDE.md` Step 0), and
+this is decided before `recon-agent` is even spawned — it's the orchestrator's dispatch decision,
+not something `recon-agent` figures out on its own:
+
+1. **Wildcard / open scope**: the orchestrator spawns `subdomain-enum-agent` *first*, as a
+   preliminary step, against the wildcard pattern. Once it reports back a subdomain list
+   (`state/attack-surface/subdomains.txt`), the orchestrator spawns `recon-agent` with that list
+   as its starting asset set. `recon-agent` never enumerates subdomains itself in this case —
+   it receives an already-collected list and goes straight into per-asset mapping (endpoint
+   discovery, tech fingerprinting, auth flow mapping) across it.
+2. **Single domain (or an explicit, non-wildcard domain list)**: no preliminary agent — the
+   orchestrator spawns `recon-agent` directly against the given domain(s). `recon-agent` works
+   entirely on its own here, applying this file's full methodology (Asset Discovery, Endpoint &
+   Parameter Discovery, Technology Fingerprinting, Auth Flow Mapping — whichever sections are
+   relevant) directly to what it was given, with nothing to delegate.
+3. **Pre-collected subdomains (user-supplied file/directory)**: same shape as case 1's outcome —
+   `recon-agent` is spawned directly with that file/directory as its starting asset set, no
+   subdomain enumeration needed from anyone since the user already did it.
+4. **Other**: whatever the orchestrator and user worked out for scope in this case; `recon-agent`
+   treats it like case 2 or case 3 depending on whether it was handed a single description to map
+   itself or an already-collected asset list.
+
+Cases 1 and 3 look identical from `recon-agent`'s point of view — it doesn't know or need to know
+whether its starting asset list came from the user directly or from `subdomain-enum-agent`
+running first. That's deliberate: `recon-agent` has exactly one shape of input to handle for
+"here's your asset set," regardless of which of the four cases produced it.
+
 ## Asset Discovery
 
 Authenticate first (see **Auth Flow Mapping** below) so the crawl covers logged-in areas, not

@@ -56,27 +56,50 @@ question you already have the answer to.
 
 ### Branch on the answer
 
-- **Single domain / Open scope**: continue with the rest of `scope/SCOPE.md` — program/platform,
-  explicit exclusions, rules of engagement (rate limits, no-DoS clauses, test accounts, testing
-  windows) — write it all in, then proceed to Step 1 (spawn `recon-agent`). For open scope,
-  `recon-agent`'s own job includes discovering related assets; for a single domain, it maps that
-  one host without expanding to others.
+In every case below, first continue with the rest of `scope/SCOPE.md` — program/platform, explicit
+exclusions, rules of engagement (rate limits, no-DoS clauses, test accounts, testing windows) —
+then dispatch as described. All four cases converge on the same thing: `recon-agent` ends up with
+a concrete asset (or asset list) to map, never with an open-ended "go discover everything"
+mandate of its own.
+
+- **Single domain**: spawn `recon-agent` directly, with that one host as its target. No
+  preliminary spawn — `recon-agent` maps it directly using its own methodology
+  (`knowledge-base/reconnaissance/attack_surface_mapping.md`), without expanding to other hosts.
+- **Open scope / wildcard**: spawn `subdomain-enum-agent` *first*, with the wildcard pattern as
+  its task (e.g. `*.example.com`) — this is a preliminary step, not `recon-agent` itself, and not
+  a delegation `recon-agent` performs. Wait for it to report back its subdomain list
+  (`state/attack-surface/subdomains.txt`), then spawn `recon-agent` with that list as its input —
+  from `recon-agent`'s point of view this looks identical to the pre-collected-subdomains case
+  below, it just doesn't know or care that the list came from a sibling agent instead of you
+  directly.
 - **Pre-collected subdomains (file or directory)**: this is unambiguous — asset discovery is
-  already done. Confirm the path, record it in `scope/SCOPE.md` as the authorized target list
-  (still capture rules of engagement, but don't belabor the scope-type question further), then
-  move straight to Step 1: spawn `recon-agent` with that file/directory as its input so it
-  analyzes the given assets directly instead of re-discovering subdomains from scratch.
+  already done. Confirm the path, record it in `scope/SCOPE.md` as the authorized target list,
+  then spawn `recon-agent` directly with that file/directory as its input so it analyzes the
+  given assets straight away instead of re-discovering subdomains from scratch.
 - **Other**: ask the user to describe it, and use judgment on how much of the standard
   rules-of-engagement checklist still applies before writing `scope/SCOPE.md`.
+
+**Why `subdomain-enum-agent` is spawned by you, not by `recon-agent`.** Claude Code's
+subagent-spawn-restriction syntax (`Agent(subagent-name)`) only works at the top-level session —
+inside a subagent's own file it's silently ignored, meaning a plain `Agent` grant on `recon-agent`
+would be technically *unrestricted*, able to spawn any tester, `validator-agent`, or
+`reporter-agent` with nothing but a prose instruction stopping it. That would puncture the
+single-hop guarantee the checkpoints depend on (see "How delegation works here" below). Keeping
+`subdomain-enum-agent` a dispatch *you* make — a preliminary step before `recon-agent`, not a
+delegation `recon-agent` performs — keeps "only the orchestrator spawns agents" a hard guarantee
+for the entire roster, not a promise resting on prose compliance.
 
 ## The pipeline (checkpointed)
 
 ```
 Step 0: Scope confirmed (scope/SCOPE.md) — including scope type (see above)
    |
+   [only if scope type is "open scope / wildcard"]
+   spawn subdomain-enum-agent -> subdomain list (state/attack-surface/subdomains.txt)
+   |
 Step 1: spawn recon-agent (the Attack Surface Mapping agent) -> attack surface map
-         — seeded with the pre-collected asset file/directory when scope type is
-         "pre-collected subdomains"; otherwise starts from the domain/open scope
+         — seeded with the pre-collected asset file/directory, OR the subdomain list
+         subdomain-enum-agent just produced, OR a single domain, depending on scope type
    |
    [CHECKPOINT 1] present the attack surface + your proposed dispatch plan
                   (which specialist agents, against which specific endpoints/

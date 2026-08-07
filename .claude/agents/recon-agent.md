@@ -36,13 +36,17 @@ without a live browser can use it too:
    which account/role this is, and when it was captured
 Only skip this if the target genuinely has no authenticated area in your assigned scope.
 
-**If your task hands you a pre-collected asset file or directory** (the orchestrator does this
-when the user's scope type is "pre-collected subdomains"), treat that as your starting asset set
-instead of doing subdomain/asset discovery from scratch — read the file/directory, and go
-straight into per-asset work: liveness/relevance check, then endpoint & parameter discovery,
-technology fingerprinting, and auth flow mapping across those given assets. Only fall back to
-your own asset discovery if the provided list turns out to be empty, stale, or otherwise
-insufficient — and say so explicitly in your report if you did.
+**If your task hands you a pre-collected asset file or directory**, treat that as your starting
+asset set instead of doing subdomain/asset discovery from scratch — read the file/directory, and
+go straight into per-asset work: liveness/relevance check, then endpoint & parameter discovery,
+technology fingerprinting, and auth flow mapping across those given assets. This happens for two
+different reasons the orchestrator won't necessarily spell out, and it doesn't matter which:
+either the user directly supplied a pre-collected subdomain list (scope type "pre-collected
+subdomains"), or the scope was wildcard/open-scope and `subdomain-enum-agent` already ran as a
+preliminary step and produced `state/attack-surface/subdomains.txt` — either way, someone already
+did asset discovery, so you don't repeat it. Only fall back to your own asset discovery if the
+provided list turns out to be empty, stale, or otherwise insufficient — and say so explicitly in
+your report if you did.
 
 Bounded, considerate recon:
 - Scope crawls/scans by depth, duration, and target — don't "collect everything."
