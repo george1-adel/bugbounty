@@ -1,16 +1,7 @@
 ---
 name: dependency-confusion-common
 description: Shared methodology, validation framework, evidence model, and decision engine used by all Dependency Confusion language modules.
-version: 1.0.0
-type: shared
-category: Bug Bounty
-tags:
-  - dependency-confusion
-  - methodology
-  - validation
-  - evidence
-  - supply-chain
-  - ai-skill
+
 ---
 
 # 1. Module Purpose
