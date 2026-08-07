@@ -2,12 +2,9 @@
 name: auth_jwt
 description: Authentication and JWT vulnerability detection, exploitation, and validation — login/session flows and token issuance/validation
 ---
-## george
-# Authentication & JWT Vulnerabilities
 
-[Plain-language definition — replace with your own. This file is a structural example only:
-it shows how a knowledge-base directory should be organized and documented, not actual auth/JWT
-methodology. Fill in every bracketed section below with your own knowledge.]
+## OFFA & georgee
+# Authentication & JWT Vulnerabilities
 
 ## Attack Surface
 
