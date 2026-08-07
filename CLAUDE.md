@@ -179,6 +179,11 @@ Rules for spawning:
 - **Update `state/COVERAGE.md`** as you dispatch and as results come back, so a later session (this
   can span days) can pick up where you left off instead of re-doing recon or re-testing covered
   ground.
+- **Point testers at the authenticated session instead of letting them each log in independently.**
+  `recon-agent` bootstraps `state/session.md` (and `state/browser_auth.json` for `agent-browser`)
+  once, at the start — mention it in every dispatched task where the surface needs auth ("reuse
+  the session in `state/session.md`"), unless the task specifically calls for a fresh/different
+  account (e.g. a second identity for IDOR testing).
 
 ## Reviewing what comes back
 

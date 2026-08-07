@@ -1,2 +1,8 @@
 .DS_Store
 *.swp
+
+# Live authenticated-session artifacts (real cookies/tokens) — never commit these.
+# The template/shape is documented in knowledge-base/reconnaissance/attack_surface_mapping.md;
+# recon-agent regenerates this file locally at the start of each engagement.
+state/session.md
+state/browser_auth.json

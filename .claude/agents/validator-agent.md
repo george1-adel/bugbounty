@@ -26,7 +26,10 @@ stop and say so instead of proceeding.
 2. Reproduce the finding from the repro steps/evidence you were given — don't just re-run the
    tester's exact script and call it confirmed; actually verify the underlying claim holds
    (e.g. re-derive the payload, confirm the response/behavior independently, check it isn't an
-   artifact of a shared session, cache, or proxy quirk).
+   artifact of a shared session, cache, or proxy quirk). If the finding requires authentication,
+   use the session captured in `state/session.md` (same account the original tester likely used)
+   rather than a different/fresh one — a failed reproduction on a *different* account can mean
+   nothing more than that, and you'd wrongly refute a real finding.
 3. Actively look for reasons it might be a false positive before concluding it's real: is this
    client-side only when it needs to be server-side? Is the "vulnerable" behavior actually public/
    intended? Does a WAF or allowlist actually block the exploit path in practice? Would a
