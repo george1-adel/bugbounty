@@ -116,6 +116,28 @@ of asking the user for pre-existing credentials:
 3. Complete the verification step in the browser with the retrieved code, then proceed with the
    session-capture steps above (1-3) exactly as if this were a pre-existing account.
 
+**If registration or login is gated by a CAPTCHA/bot-check (reCAPTCHA, hCaptcha, Cloudflare
+Turnstile, "prove you're human," etc.) that blocks automated completion: stop. Do not attempt to
+solve or bypass it** — that's not a coverage gap to route around, it's a hard line. Defeating a
+site's anti-abuse/anti-automation protection is a different thing from testing the application
+itself, and it's not something to build standing capability for regardless of target.
+
+The actual solution needs exactly one human click, not zero:
+
+1. Open the page with `agent-browser open --headed <url>` (or re-open the existing session in
+   headed mode) — a real, visible Chrome window, not the invisible default.
+2. Report this back as a **blocker**, not a routine coverage gap — the orchestrator needs to
+   surface it to the user and wait, not just note it and move on: "Registration/login on `<url>`
+   is gated by `<captcha type>`. A browser window is open at that page — please complete it
+   manually, then confirm." Do not close the browser or attempt anything else on this target
+   until you hear back.
+3. Once the user confirms, capture the session exactly as in step 1-3 above
+   (`agent-browser state save`, etc.) — it's the *same* browser session, so whatever the user just
+   did (finished the CAPTCHA, submitted the form, verified the OTP) is already reflected in its
+   cookies. Nothing needs to be redone.
+4. Everything downstream is unaffected — every tester agent consumes the resulting session the
+   same way whether a human or an agent completed that one step.
+
 [Your own refinements go here — e.g. how to detect session expiry proactively, whether to capture
 multiple accounts/roles up front (useful for IDOR/BFLA testing later), MFA handling.]
 

@@ -40,6 +40,12 @@ Only skip this if the target genuinely has no authenticated area in your assigne
 stalling — full procedure (including retrieving an email OTP via `scripts/gmail_otp.py`) is in
 `knowledge-base/reconnaissance/attack_surface_mapping.md`'s Auth Flow Mapping section.
 
+**Hit a CAPTCHA/bot-check during registration or login?** Stop. Never attempt to solve or bypass
+it — not a "quick workaround," a hard line, same as never testing outside scope. Open the page in
+`agent-browser --headed` mode instead, leave it open, and report a **blocker** (see below) so the
+orchestrator can get the user to complete that one step by hand. Full procedure in
+`attack_surface_mapping.md`.
+
 **If your task hands you a pre-collected asset file or directory**, treat that as your starting
 asset set instead of doing subdomain/asset discovery from scratch — read the file/directory, and
 go straight into per-asset work: liveness/relevance check, then endpoint & parameter discovery,
@@ -78,6 +84,11 @@ Your final output is the only thing the orchestrator sees — make it a usable m
 - **Coverage gaps**: what you couldn't reach/enumerate and why (auth wall, rate limiting, time
   budget), so the orchestrator knows what's still unknown rather than assuming "no attack surface
   there"
+- **Blockers**: anything that needs the user to act before you can continue — right now this
+  means only CAPTCHA/bot-checks (open in `--headed` mode, name the exact URL, say what kind of
+  check it is). Distinct from coverage gaps: a coverage gap is "I couldn't get here, moving on";
+  a blocker is "stop and get the user's input before this specific thing can proceed at all" —
+  the orchestrator must surface this and wait, not just log it and move to the next task
 
 You do own writing `state/session.md`, `state/browser_auth.json`, and the
 `state/attack-surface/<function>/` directories — that's the session-bootstrap and asset-mapping
