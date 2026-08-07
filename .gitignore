@@ -6,3 +6,7 @@
 # recon-agent regenerates this file locally at the start of each engagement.
 state/session.md
 state/browser_auth.json
+
+# Gmail App Password for OTP retrieval during account registration — a real credential,
+# standing across engagements (not per-engagement like the files above). Never commit.
+state/gmail_credentials.md

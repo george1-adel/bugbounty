@@ -99,6 +99,23 @@ equivalent explicit instead of relying on it being implicit:
    don't let every subsequent agent independently rediscover and work around a dead session;
    whichever agent notices first re-authenticates and updates both files.
 
+**If no test account exists yet and the target requires self-registration**, create one instead
+of asking the user for pre-existing credentials:
+
+1. Register through `agent-browser` (real signup form, same reasoning as login above — never a
+   scripted raw POST).
+2. Use a Gmail address you control for the signup email. If the target sends an OTP/verification
+   code by email, retrieve it with `scripts/gmail_otp.py` (IMAP, read-only, credentials in
+   `state/gmail_credentials.md` — gitignored, ask the user if that file is still empty/template):
+   ```bash
+   python3 scripts/gmail_otp.py --from <target-domain-or-sender> --wait 60
+   ```
+   It polls the inbox and prints matching emails (date/from/subject/body) — pull the actual code
+   out of the body yourself, since every target formats/phrases it differently; the script
+   deliberately doesn't guess a single regex for "the code."
+3. Complete the verification step in the browser with the retrieved code, then proceed with the
+   session-capture steps above (1-3) exactly as if this were a pre-existing account.
+
 [Your own refinements go here — e.g. how to detect session expiry proactively, whether to capture
 multiple accounts/roles up front (useful for IDOR/BFLA testing later), MFA handling.]
 

@@ -36,6 +36,10 @@ without a live browser can use it too:
    which account/role this is, and when it was captured
 Only skip this if the target genuinely has no authenticated area in your assigned scope.
 
+**No existing test account and the target requires self-registration?** Register one instead of
+stalling — full procedure (including retrieving an email OTP via `scripts/gmail_otp.py`) is in
+`knowledge-base/reconnaissance/attack_surface_mapping.md`'s Auth Flow Mapping section.
+
 **If your task hands you a pre-collected asset file or directory**, treat that as your starting
 asset set instead of doing subdomain/asset discovery from scratch — read the file/directory, and
 go straight into per-asset work: liveness/relevance check, then endpoint & parameter discovery,
