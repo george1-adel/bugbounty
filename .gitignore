@@ -12,3 +12,7 @@ state/browser_auth.json
 # Gmail App Password for OTP retrieval during account registration — a real credential,
 # standing across engagements (not per-engagement like the files above). Never commit.
 state/gmail_credentials.md
+
+# Raw source drops staged at repo root for building a knowledge skill (e.g. Angular-test.txt,
+# next-js-test.txt). We translate these into the skill and do NOT store the raw source in the repo.
+/*-test.txt

@@ -1,0 +1,43 @@
+# Angular opt-out sinks to grep for in compiled main.[hash].js (and source maps if present).
+# Each hit is a lead: trace whether untrusted user input reaches it. Source: HackTricks Angular.
+#
+# --- sanitizer bypasses (highest signal) ---
+bypassSecurityTrustHtml
+bypassSecurityTrustUrl
+bypassSecurityTrustResourceUrl
+bypassSecurityTrustScript
+bypassSecurityTrustStyle
+sanitizer.sanitize
+SecurityContext.
+#
+# --- HTML sinks ---
+innerHTML
+outerHTML
+srcdoc
+#
+# --- Angular DOM classes ---
+nativeElement
+Renderer2
+setAttribute
+setProperty
+ElementRef
+#
+# --- jQuery sinks ---
+.html(
+parseHTML
+$.parseHTML
+#
+# --- raw DOM ---
+document.write
+document.createElement
+#
+# --- redirect / javascript: sinks ---
+location.href
+location.assign
+location.replace
+window.open
+document.location
+DOCUMENT
+#
+# --- template injection (CSTI) ---
+constructor.constructor

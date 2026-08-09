@@ -1,0 +1,18 @@
+# Angular 2+ fingerprint markers. Confirm framework and get the version (ng-version). Source: HackTricks.
+# NOTE: this is Angular 2+ (component-based), NOT AngularJS 1.x (ng-app / classic sandbox escape).
+#
+# --- DOM attributes ---
+ng-version="            # on the root element, e.g. <app-root ng-version="17.3.0"> -> confirms + version
+_ngcontent-
+_nghost-
+ng-star-inserted
+#
+# --- bundle / asset names ---
+main.                   # main.[hash].js
+runtime.
+polyfills.
+zone.js
+styles.
+#
+# --- source map trailer (readable source if present) ---
+//# sourceMappingURL=   # e.g. //# sourceMappingURL=[id].main.js.map  -> fetch the .map
