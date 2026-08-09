@@ -45,12 +45,26 @@ once, never load the raw list into context (it lives in files you process with t
 run a broad template scanner across the whole thing (impractical at scale — the orchestrator's
 `CLAUDE.md` forbids it). Instead:
 
-1. **`httpx` liveness-classify the whole list**, splitting by response status into two buckets on
-   disk: a `200`/"has a face" bucket and a non-`200` bucket (403/404/other). Return the
-   orchestrator counts and file paths, not hosts.
-2. The orchestrator then works the list in **prioritized 100-host batches** (default 70/30 —
-   see its `CLAUDE.md`). You emit each batch on request and run the per-host recon below on the
-   batch only.
+1. **`httpx` liveness-classify the whole list** (capture status + `cname` + `-cdn` + `-asn`),
+   splitting by response status into a `200`/"has a face" bucket and a non-`200` bucket
+   (403/404/other) on disk. Return the orchestrator counts and file paths, not hosts.
+2. **Filter out the cloud-infrastructure bulk (it's most of a huge scope).** On a large corporate
+   target, commonly ~70–80% of enumerated subdomains are cloud/CDN infrastructure rather than
+   distinct applications — CDN edges over a shared origin, generic provider endpoints
+   (`*.cloudfront.net`, `*.s3.amazonaws.com`, `*.azurewebsites.net`, `*.elb.amazonaws.com`,
+   `*.trafficmanager.net`, …), provider-managed DNS. Detect via the httpx `cdn`/`cname`/`asn`
+   fields and set that bulk aside, so batches are drawn from the **real application surface**.
+   Two rules that keep this from destroying value:
+   - **"Cloud" = redundant infra / CDN edges, not "anything cloud-hosted."** Almost every real app
+     is cloud-hosted — keep a distinct application origin even on a cloud IP; only collapse the
+     generic/edge/duplicate infrastructure hostnames.
+   - **The cloud bucket is where `subdomain_takeover` lives** — dangling CNAMEs to deprovisioned
+     cloud resources. Run a takeover check over its CNAMEs and route candidates to the
+     `subdomain_takeover` specialist *before* setting the bulk aside. Filtering ≠ discarding the
+     takeover surface.
+3. The orchestrator then works the remaining application surface in **prioritized 100-host
+   batches** (default 70/30 — see its `CLAUDE.md`). You emit each batch on request and run the
+   per-host recon below on the batch only.
 
 **Status class → vulnerability class (why the non-200 hosts matter).** The two buckets aren't
 "good vs. junk" — they carry *different* attack surface:

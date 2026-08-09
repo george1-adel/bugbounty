@@ -60,11 +60,27 @@ your report if you did.
 
 **Large list (a thousand-plus hosts, up to 100k)?** Do NOT try to deep-map all of them, and do
 NOT read the raw list into your own context — it lives in files you process with tools, never in
-your head. Two jobs:
-1. **Liveness-classify with `httpx`.** Run `httpx` over the full list and split by response
-   status into `state/recon/live_200.txt` (200 / "has a face") and `state/recon/live_other.txt`
-   (403/404/other). Return the orchestrator the **counts and file paths**, not the hosts.
-2. **Emit a prioritized 100-host batch when the orchestrator asks.** By default 70/30:
+your head. Three jobs:
+1. **Liveness-classify with `httpx`** (capture status + `cname` + `-cdn` + `-asn` + `-ip` in the
+   output). Split by response status into `state/recon/live_200.txt` (200 / "has a face") and
+   `state/recon/live_other.txt` (403/404/other). Return the orchestrator the **counts and file
+   paths**, not the hosts.
+2. **Filter out the cloud-infrastructure bulk — but sweep it for takeover first.** On a big
+   corporate scope, most hosts (commonly ~70–80%) are cloud/CDN infrastructure, not distinct
+   applications: CDN edges fronting a shared origin, generic provider endpoints
+   (`*.cloudfront.net`, `*.s3.amazonaws.com`, `*.azurewebsites.net`, `*.elb.amazonaws.com`,
+   `*.trafficmanager.net`, `*.googleusercontent.com`, …), and provider-managed DNS. Detect them
+   from the httpx `cdn`/`cname`/`asn` fields and split them into `state/recon/cloud_infra.txt`, out
+   of the depth pipeline. **Two hard rules so this doesn't destroy value:**
+   - **"Cloud" means redundant infra/CDN edges — NOT "anything hosted on AWS/GCP/Azure."** Most
+     real apps are cloud-hosted; keep a distinct application origin even if it resolves to a cloud
+     IP. Only collapse the generic/edge/duplicate infrastructure hostnames.
+   - **The cloud bucket is exactly where `subdomain_takeover` lives** (dangling CNAMEs to
+     deprovisioned cloud resources). Before setting `cloud_infra.txt` aside, run a takeover check
+     over its CNAMEs and hand any dangling/claimable candidates to the orchestrator as
+     `subdomain-takeover` leads. Filtering the bulk ≠ discarding the takeover surface.
+   What remains after this is the **real application surface** — that's what feeds the batches.
+3. **Emit a prioritized 100-host batch when the orchestrator asks.** By default 70/30:
    ~70 `200`-hosts that are actually worth testing — **drop the useless ones** (third-party,
    out-of-scope, parked/blank, timeout; a useless 200 must not enter the batch) — plus ~30
    non-`200` hosts. Write the batch to `state/recon/batch_NN.txt`. The non-200 hosts belong in the

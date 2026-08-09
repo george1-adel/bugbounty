@@ -132,11 +132,15 @@ whole thing — that's impractical at this scale. The model is a prioritized, us
 The numbers below (batch size 100, 70/30 split) are sensible defaults — tunable per engagement, not
 laws.
 
-**1. Liveness-classify first (recon does this, not you).** Before any batching, `recon-agent`
-runs `httpx` over the full list and classifies every host by response status, writing the result
-to `state/recon/` — a `200`/"has a face" bucket and a non-`200` bucket (403/404/other). It returns
-you the **counts and the classified files**, not the raw thousands. Example: 1000 → ~600 responding
-→ ~300 `200-OK`, ~300 other.
+**1. Liveness-classify + cloud-filter first (recon does this, not you).** Before any batching,
+`recon-agent` runs `httpx` over the full list, classifies by response status (a `200`/"has a face"
+bucket and a non-`200` bucket), **and filters out the cloud-infrastructure bulk** — on a big
+corporate scope ~70–80% of subdomains are CDN edges / generic cloud endpoints / provider-managed
+DNS, not distinct apps. That bulk is set aside so batches come from the *real application surface*,
+with two safeguards recon applies: it keeps distinct app origins even when cloud-hosted (it only
+collapses redundant infra), and it sweeps the cloud bucket for `subdomain_takeover` (dangling
+CNAMEs) *before* setting it aside — routing any takeover candidates to you as leads. Recon returns
+you the **counts and the classified files**, not the raw thousands.
 
 **2. You hold the master pool. Nobody else does.** The full classified pool and the running
 "how many are left" count live with **you (the orchestrator) only**. Sub-agents are *never* handed
