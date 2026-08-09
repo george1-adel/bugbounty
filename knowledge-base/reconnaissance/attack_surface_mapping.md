@@ -38,6 +38,31 @@ whether its starting asset list came from the user directly or from `subdomain-e
 running first. That's deliberate: `recon-agent` has exactly one shape of input to handle for
 "here's your asset set," regardless of which of the four cases produced it.
 
+## Large lists — classify by status, then batch
+
+When the asset set is large (a thousand-plus hosts, up to 100k), you never deep-map all of it at
+once, never load the raw list into context (it lives in files you process with tools), and never
+run a broad template scanner across the whole thing (impractical at scale — the orchestrator's
+`CLAUDE.md` forbids it). Instead:
+
+1. **`httpx` liveness-classify the whole list**, splitting by response status into two buckets on
+   disk: a `200`/"has a face" bucket and a non-`200` bucket (403/404/other). Return the
+   orchestrator counts and file paths, not hosts.
+2. The orchestrator then works the list in **prioritized 100-host batches** (default 70/30 —
+   see its `CLAUDE.md`). You emit each batch on request and run the per-host recon below on the
+   batch only.
+
+**Status class → vulnerability class (why the non-200 hosts matter).** The two buckets aren't
+"good vs. junk" — they carry *different* attack surface:
+- **`200` / has-a-face** — the live application itself: the normal recon + specialist workflow
+  (endpoints, params, auth, the vuln classes). Prioritize the worth-testing ones and drop the
+  useless (third-party, out-of-scope, parked/blank) — those get no tester at all.
+- **non-`200` (403/404/other)** — still valuable, for surface the `200` hosts don't have:
+  archived/forgotten endpoints via the **Wayback Machine** and `gau`/`waybackurls` (a 404 today
+  was often a live path yesterday), **API** surfaces sitting behind a 403, virtual-host / access
+  differences, and takeover-adjacent dangling responses. Include a deliberate slice of these in
+  every batch rather than discarding them.
+
 ## Asset Discovery
 
 Authenticate first (see **Auth Flow Mapping** below) so the crawl covers logged-in areas, not

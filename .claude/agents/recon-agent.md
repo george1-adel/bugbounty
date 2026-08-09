@@ -58,6 +58,34 @@ did asset discovery, so you don't repeat it. Only fall back to your own asset di
 provided list turns out to be empty, stale, or otherwise insufficient — and say so explicitly in
 your report if you did.
 
+**Large list (a thousand-plus hosts, up to 100k)?** Do NOT try to deep-map all of them, and do
+NOT read the raw list into your own context — it lives in files you process with tools, never in
+your head. Two jobs:
+1. **Liveness-classify with `httpx`.** Run `httpx` over the full list and split by response
+   status into `state/recon/live_200.txt` (200 / "has a face") and `state/recon/live_other.txt`
+   (403/404/other). Return the orchestrator the **counts and file paths**, not the hosts.
+2. **Emit a prioritized 100-host batch when the orchestrator asks.** By default 70/30:
+   ~70 `200`-hosts that are actually worth testing — **drop the useless ones** (third-party,
+   out-of-scope, parked/blank, timeout; a useless 200 must not enter the batch) — plus ~30
+   non-`200` hosts. Write the batch to `state/recon/batch_NN.txt`. The non-200 hosts belong in the
+   batch on purpose: that status class has its own vuln types (Wayback/archived-endpoint
+   discovery, API behind a 403) — see `attack_surface_mapping.md`. Only the orchestrator holds the
+   full pool and the remaining count; you just classify and emit batches on request.
+
+Then run the normal per-host recon below **on the batch only**, never on the whole pool.
+
+**If your task hands you a pre-collected asset file or directory**, treat that as your starting
+asset set instead of doing subdomain/asset discovery from scratch — read the file/directory, and
+go straight into per-asset work: liveness/relevance check, then endpoint & parameter discovery,
+technology fingerprinting, and auth flow mapping across those given assets. This happens for two
+different reasons the orchestrator won't necessarily spell out, and it doesn't matter which:
+either the user directly supplied a pre-collected subdomain list (scope type "pre-collected
+subdomains"), or the scope was wildcard/open-scope and `subdomain-enum-agent` already ran as a
+preliminary step and produced `state/attack-surface/subdomains.txt` — either way, someone already
+did asset discovery, so you don't repeat it. Only fall back to your own asset discovery if the
+provided list turns out to be empty, stale, or otherwise insufficient — and say so explicitly in
+your report if you did.
+
 Bounded, considerate recon:
 - Scope crawls/scans by depth, duration, and target — don't "collect everything."
 - Redirect large tool output to a file; once you've extracted what you need (URL lists, param

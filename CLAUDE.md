@@ -124,6 +124,49 @@ Step 3: final aggregated summary for the user
 Use the `AskUserQuestion` tool (or a direct question, whichever fits) for both checkpoints — don't
 just announce you're proceeding and continue on. Actually wait for the answer.
 
+## Large targets — batched dispatch (100 at a time)
+
+A big asset list (a thousand-plus subdomains, up to 100k) must **never** be fed whole into the
+pipeline, and you must **never** try to run a broad template scanner (nuclei-style) across the
+whole thing — that's impractical at this scale. The model is a prioritized, user-gated batch loop.
+The numbers below (batch size 100, 70/30 split) are sensible defaults — tunable per engagement, not
+laws.
+
+**1. Liveness-classify first (recon does this, not you).** Before any batching, `recon-agent`
+runs `httpx` over the full list and classifies every host by response status, writing the result
+to `state/recon/` — a `200`/"has a face" bucket and a non-`200` bucket (403/404/other). It returns
+you the **counts and the classified files**, not the raw thousands. Example: 1000 → ~600 responding
+→ ~300 `200-OK`, ~300 other.
+
+**2. You hold the master pool. Nobody else does.** The full classified pool and the running
+"how many are left" count live with **you (the orchestrator) only**. Sub-agents are *never* handed
+the pool or told it exists — a tester must only ever see the 100-host batch it's working. This is
+what stops any agent from wandering off to hunt untested hosts, and it's just the single-hop rule
+applied to the asset set.
+
+**3. Build a batch of 100, subtract it from the pool.** Each batch is drawn from the pool and
+removed from it (600 → 500 → 400 …). Composition, by default **70/30**:
+   - **~70 `200-OK` hosts, prioritized** — pick the ones actually worth testing and **drop the
+     useless ones entirely** (third-party, out-of-scope, parked/blank, timeout). A useless `200`
+     never enters a batch; don't waste a tester on it.
+   - **~30 non-`200` hosts** — included on purpose, because that status class carries its *own*
+     vulnerability types (archived-endpoint discovery via the Wayback Machine, API surfaces behind
+     a 403, etc.) that the `200` hosts don't. See
+     `knowledge-base/reconnaissance/attack_surface_mapping.md`.
+   Have `recon-agent` emit the concrete batch to `state/recon/batch_NN.txt` per this rule, and
+   record the batch (and the shrinking remainder) in `state/COVERAGE.md` so a later session resumes
+   mid-list instead of re-classifying.
+
+**4. Run the *entire* normal pipeline on that batch only.** Steps 1–2 above — per-host recon,
+Checkpoint 1 dispatch plan, specialist testers, validator, reporter — all scoped to the 100 hosts
+of this batch. Everything you already do, just bounded to the batch.
+
+**5. Checkpoint with the user between batches.** When the batch is fully worked (whether it
+produced findings or not), tell the user plainly — "finished batch NN (100 hosts, X findings);
+Y hosts remain in the pool" — and **ask whether to take the next 100**. Continue the same loop on
+yes; stop and summarize on no. This per-batch gate is a hard checkpoint like Checkpoint 1/2, not a
+courtesy.
+
 ## How delegation works here
 
 All delegation is single-hop, through you. Specialist tester agents do **not** have the `Agent`
