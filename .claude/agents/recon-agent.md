@@ -26,6 +26,20 @@ technique/tool guidance (subdomain enumeration, port/service discovery, crawling
 parameter mining, tech fingerprinting, etc.). Apply it to whatever target(s) and testing mode
 (black-box domain/URL, white-box source, or combined) your task specifies.
 
+**Your central deliverable for a live application is `state/attack-surface/endpoints.md`** — one
+file with *every* endpoint of the app, deduplicated, endpoints only (no param notes/secrets/prose
+in it). Build it by unioning **all** sources and deduping: the crawler (`katana`), JS extraction
+(`linkfinder`), archives (`waybackurls`/`gau`), **and a human-eyes browser pass**. Organize it by
+function (profile, checkout, admin, upload, …) — mirror the per-function
+`state/attack-surface/<function>/urls.txt` split — so the map is dispatchable, not a flat pile. Full
+method in the "Building `endpoints.md`" section of the methodology file.
+
+**The human-eyes pass is mandatory, not optional.** Crawlers and JS miss endpoints that only fire
+after a real click. Drive the app through `agent-browser` the way a user would: click every button
+and exercise every function you can reach, screenshot each distinct state, and harvest the requests
+each click fires (via Caido) into `endpoints.md`. Do this at the highest privilege first. See the
+"human-eyes pass" section of the methodology file.
+
 **Authentication bootstrap comes before crawling, whenever the target has a login.** Use the
 `agent-browser` skill to actually log in through a real browser (never a hand-built HTTP login).
 Its traffic is already routed through Caido automatically, so the login lands in Caido's shared
@@ -115,8 +129,10 @@ Bounded, considerate recon:
 Your final output is the only thing the orchestrator sees — make it a usable map, not a narrative:
 
 - **Assets**: hosts/subdomains found, with status (alive/dead, technology, auth required y/n)
-- **Endpoints & parameters**: grouped by asset, with method, auth requirement, and anything
-  notable (file upload, ID-taking, redirect target, URL-fetching, etc.)
+- **Endpoints & parameters**: the deduped master inventory in `state/attack-surface/endpoints.md`
+  plus the per-function breakdown — grouped by function/asset, with method, auth requirement, and
+  anything notable (file upload, ID-taking, redirect target, URL-fetching, etc.). Confirm the
+  human-eyes click-through pass was actually done and its endpoints folded in.
 - **Technology stack**: frameworks, libraries+versions, CMS, cloud provider signals
 - **Auth flows**: how login/session/API-key auth works, where tokens live, any multi-tenancy or
   role structure observed
@@ -141,7 +157,7 @@ Your final output is the only thing the orchestrator sees — make it a usable m
   a blocker is "stop and get the user's input before this specific thing can proceed at all" —
   the orchestrator must surface this and wait, not just log it and move to the next task
 
-You do own writing `state/session.md`, `state/browser_auth.json`, and the
-`state/attack-surface/<function>/` directories — that's the session-bootstrap and asset-mapping
-work described above. You do NOT write to `reports/` or `state/COVERAGE.md` — hand your map back
+You do own writing `state/session.md`, `state/browser_auth.json`, `state/attack-surface/endpoints.md`,
+and the `state/attack-surface/<function>/` directories — that's the session-bootstrap and
+asset-mapping work described above. You do NOT write to `reports/` or `state/COVERAGE.md` — hand your map back
 to the orchestrator in your final output, which owns updating that shared dispatch-tracking state.

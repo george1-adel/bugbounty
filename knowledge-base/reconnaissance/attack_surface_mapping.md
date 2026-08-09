@@ -109,6 +109,79 @@ given target, how deep/bounded the crawl should be, which crawler(s) to prefer.]
 
 ## Endpoint & Parameter Discovery
 
+### Building `endpoints.md` — the master endpoint inventory
+
+The single most important recon artifact for a live application is one file —
+`state/attack-surface/endpoints.md` — that holds **literally every endpoint of the application,
+deduplicated, and nothing but endpoints**: just the URLs/paths, one per line, a clean corpus
+everything downstream draws from. Keep it pure — no parameter notes, no secrets, no commentary in
+this file; those live elsewhere (per-function param lists, the JS-analysis outputs, the leads
+list). `endpoints.md` is only the endpoints.
+
+Most companies have exactly one host carrying a full production application (a very large company
+might have two or three) — that host is where this inventory matters most. Build it by **unioning
+every discovery source, then deduplicating**:
+
+1. **Crawler** — `katana` (and any other crawler you trust) over the *authenticated* app. This is
+   the spine of the list. Use every crawling mode available, not one pass.
+2. **JavaScript extraction** — pull every path/URL out of the app's JS bundles with `linkfinder`
+   (the JavaScript-analysis subsection below is the full treatment — endpoints are only one of the
+   three things you mine from JS).
+3. **Archives** — `waybackurls` / `gau` for historical/forgotten paths no longer linked anywhere
+   live.
+4. **The human-eyes pass** — clicking through the running app yourself (next subsection). Not
+   optional, and not redundant with the three above.
+
+Then **dedupe** (collapse identical URLs, normalize trailing slashes and obvious `/{id}` variants)
+into the one `endpoints.md`.
+
+**Organize the inventory by function.** The app decomposes into functions (see Asset Discovery
+above): "profile" is a function; inside it, "change profile photo" is itself a *file-upload*
+function; "checkout" is a function; and so on — every feature of the site is a function, and
+functions nest. Group the endpoints under the function they belong to (keep the flat master
+`endpoints.md` **and** the per-function `state/attack-surface/<function>/urls.txt` files,
+cross-referenced). This is what turns a flat URL dump into a dispatch map: a function named "change
+profile photo" tells the orchestrator to send `file-upload-agent` (and `ssrf-agent` too if it's
+upload-from-URL) at exactly those endpoints, instead of guessing from bare paths.
+
+### The human-eyes pass — click everything, screenshot everything
+
+**Crawlers and JS extraction miss endpoints.** Some routes are only ever built and called after a
+real user clicks a specific button in a specific state — they appear in no static bundle and no
+crawl. So part of endpoint collection is driving the app the way a human would, through
+`agent-browser`:
+
+- **Walk the whole application as a user, and click every button / exercise every function you can
+  reach** — every menu item, every form submit, every edit / save / delete / export / share /
+  invite / upload action. See the app the way *you* see it in a browser, not the way a crawler
+  samples it.
+- **Screenshot as you go.** Capture each distinct screen/state. The screenshots are both a coverage
+  record (proof of what was actually explored) and how you notice functions with no obvious link —
+  a button that only appears after some other action.
+- **Record every endpoint each click fires.** Because `agent-browser` routes through Caido, every
+  request a click generates is captured — harvest those requests and fold their endpoints into
+  `endpoints.md`. The clicks you make by hand are how the JS-invisible endpoints get into the
+  inventory at all.
+- Do this at the **highest privilege first** (per Asset Discovery), so privileged-only
+  buttons/functions are surfaced — a function you never click is a function no specialist ever
+  tests.
+
+### Keep extracting endpoints during testing, too
+
+Endpoint discovery doesn't stop when recon ends. Keep pulling URLs out of traffic as work
+proceeds — both static extraction (`grep`/`linkfinder` over freshly seen responses) and the
+agent's own reading of what the app returns — and fold anything new back into `endpoints.md` so
+the inventory stays current for later batches/specialists.
+
+**Capture clean legitimate-request sets for the access-control specialists.** The human-eyes pass
+above naturally produces sets of legitimate authenticated requests (say ~10 requests that perform a
+real function). Save such a set as an artifact and flag it: it's exactly what `bfla-agent` /
+`idor-agent` need to run the **multi-session replay-and-diff** — re-send that same request set under
+a *different* session (a second account, a lower role, or none) with a small script and compare the
+responses, then reason over the diff. Recon's job is to capture and hand over the clean request set,
+**not** to run the replay itself (that's a vulnerability test, and it belongs to the specialists —
+see `../methodology/agent_tooling.md`).
+
 ### JavaScript analysis (high-yield — a distinct source of endpoints, secrets, and request shapes)
 
 The JS bundles are a treasure map. Three things to pull from them:

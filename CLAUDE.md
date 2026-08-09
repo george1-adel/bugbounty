@@ -197,7 +197,14 @@ which specialist fits a given surface.
 
 `recon-agent` can't spawn anyone — it has no `Agent` tool. The decision to spawn a given
 specialist is yours, and you make it while building the Checkpoint 1 dispatch plan, right after
-`recon-agent` reports back. `recon-agent`'s own suggested tag on a lead (e.g. "SSRF suspect") is a
+`recon-agent` reports back.
+
+Your primary raw material for this is recon's **`state/attack-surface/endpoints.md`** — the deduped
+master endpoint inventory, **organized by function** (profile, checkout, admin, upload, …). The
+function labels *are* the dispatch map: a "change profile photo" function points at
+`file-upload-agent` (and `ssrf-agent` if it's upload-from-URL); a "checkout" function points at
+`business-logic-agent`; and so on. Dispatch against the concrete endpoints listed under each
+function, not against bare paths. `recon-agent`'s own suggested tag on a lead (e.g. "SSRF suspect") is a
 starting hypothesis, not the final word — verify it by checking the candidate specialist's own
 `knowledge-base/vulnerabilities/<class>/README.md` **Attack Surface** section: if the lead's shape
 matches what that section describes, the match holds; if it's only a loose resemblance, don't force
