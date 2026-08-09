@@ -166,6 +166,22 @@ crawl. So part of endpoint collection is driving the app the way a human would, 
   buttons/functions are surfaced — a function you never click is a function no specialist ever
   tests.
 
+identical legal-vs-exploit response reported as Possible), never a guessed-id response.
+
+### Capture & replay the REAL request - never hand-craft a complex body
+A `400`/format/model error means YOU built the request wrong - it is NOT "tested" and NOT "blocked" (the ledger refuses a tested-mark whose note
+admits a format failure; the endpoint stays untested). Get the exact request two ways, then mutate ONE field at a time:
+- **From the UI:** for form-model / GWT-RPC / serialized / multi-field JSON endpoints (any create/update action with a complex body), DRIVE the
+real action in the browser (submit the form) and CAPTURE the exact request from the proxy/network log (`agent-browser network requests` / Caido
+`list_requests`) - method, ALL headers, the FULL body - then REPLAY it unchanged to confirm before tampering.
+- **From JS:** if the endpoint's `source` is a JS file, RE-READ that file and extract the COMPLETE request (path, method, headers, every
+body/param field), reconstruct a valid request, replay to confirm, then mutate
+Record every endpoint's `source` (`endpoints_add(..., source=...)`). For EVERY endpoint THINK first, then exercise the FULL real request and
+EVERY parameter (body incl. hidden/model fields, query, path, headers, cookies; arjun for hidden ones) against EVERY attacker pattern -
+**especially BAC** - each role, each provided account, no-auth, every id/owner/tenant field (e.g. `org_id` / `tenant_id` / `account_id` / `user_id` )
+swapped to a REAL victim's, method swaps, function-level checks. An endpoint is done only once its real request, all params, and full BAC matrix
+are actually exercised and judged by EFFECT.
+- When he finds 405, he tries more than one method
 ### Keep extracting endpoints during testing, too
 
 Endpoint discovery doesn't stop when recon ends. Keep pulling URLs out of traffic as work
@@ -291,14 +307,6 @@ The actual solution needs exactly one human click, not zero:
    cookies. Nothing needs to be redone.
 4. Everything downstream is unaffected — every tester agent consumes the resulting session the
    same way whether a human or an agent completed that one step.
-
-[Your own refinements go here — e.g. how to detect session expiry proactively, whether to capture
-multiple accounts/roles up front (useful for IDOR/BFLA testing later), MFA handling.]
-
-## White-Box Additions (when source is available)
-
-[Your own approach to mapping repository structure, entry points, routes/handlers, and
-auth/authz logic from source.]
 
 ## Output Format for Leads
 

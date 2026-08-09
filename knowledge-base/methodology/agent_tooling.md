@@ -26,44 +26,80 @@ Sessions for "attacker" and "victim" come from `state/session.md` (and, for mult
 the multiple accounts captured there — e.g. Gmail `+attacker` / `+victim` addresses). Read them
 from there; never hardcode cookies in a script that gets committed.
 
-## Autorize → replay-and-diff script
+## Autorize → `scripts/autorize.py` (you operate it — no human sets the rules)
 
 **What Autorize does:** you browse as the victim; it silently replays each request with the
-*attacker's* session and reports Bypassed / Enforced per request.
+*attacker's* session and reports Bypassed / Enforced per request. Its catch is that a human first
+has to hand-write its **enforcement-detector rules** — "this string means Enforced, that status
+means Bypassed" — for each target.
 
-**Agent equivalent:** capture the victim's requests once, then replay each with the attacker's
-session and diff the responses. Fully scriptable:
+**You don't need a human to do that.** You're the tester, and unlike the Burp extension you can
+*calibrate the target yourself* and read each response. So the tool `scripts/autorize.py` does only
+the mechanical part — replay every captured request under other identities and line each response
+up against the baseline — and hands **you** the raw comparison material to judge. Rules are
+optional and, when used, **you derive them at runtime from what you observed**; they are never
+pre-baked into the tool or set by the user.
 
-```python
-# replay_diff.py — the Autorize equivalent. Feed it a file of victim requests
-# (method, url, body) captured during recon, plus attacker headers from state/session.md.
-import requests, json, sys
+Run it as a five-step loop:
 
-ATTACKER = {"Cookie": "<attacker cookie from state/session.md>"}   # or Authorization header
-requests_file = sys.argv[1]   # one JSON request per line: {"method","url","body","victim_status","victim_len"}
+**1. Get the baseline request set.** These are the victim's real authenticated requests — recon
+already captures a clean set during the human-eyes pass (see
+`../reconnaissance/attack_surface_mapping.md`). Either reuse that, or pull history with
+`caido_list_requests`. One JSON request per line (`method`, `url`, `headers`, `body`), optionally
+with a captured `baseline` block; the tool re-fetches the baseline with the `victim` identity if
+it's missing.
 
-for line in open(requests_file):
-    r = json.loads(line)
-    resp = requests.request(r["method"], r["url"], headers=ATTACKER,
-                            data=r.get("body"), allow_redirects=False)
-    same = (resp.status_code == r["victim_status"]
-            and abs(len(resp.content) - r["victim_len"]) < 32)   # tune the length tolerance
-    verdict = "BYPASSED" if same else ("ENFORCED" if resp.status_code in (401,403) else "CHECK")
-    print(f"{verdict}\t{resp.status_code}\t{len(resp.content)}\t{r['method']} {r['url']}")
+**2. Set up the identities yourself** from `state/session.md` — you write the config, no one hands
+it to you. At least two, the way Autorize does three columns (victim / low-priv / unauth):
+```json
+{
+  "victim":     {"headers": {"Cookie": "<victim session from state/session.md>"}},
+  "identities": {
+    "attacker": {"headers": {"Cookie": "<lower-priv session>"}},
+    "unauth":   {"strip": ["Cookie", "Authorization"]}
+  },
+  "filters": {"exclude_ext": [".js",".css",".png",".svg",".woff"], "exclude_status": [301,302]}
+}
 ```
 
-- **BYPASSED** = attacker got the victim's response (same status + near-same length) → candidate.
-- **ENFORCED** = 401/403 → correctly denied.
-- **CHECK** = neither → look manually (200 but different length can mean "returned *some* data,
-  filtered *some*" — worth reading).
+**3. Calibrate the target's enforcement fingerprint — this is the step that replaces hand-written
+rules.** Before trusting any verdict, send the attacker identity at one endpoint you *know* it must
+not reach, and note exactly what a genuine denial looks like on *this* app: the status (401? 403?
+a 200 with a JSON `"error"`? a redirect to `/login`?), and any denial marker string. Do the same
+for one endpoint it's *allowed* — that's what success looks like. Now you know the two poles for
+this target instead of guessing.
 
-Caido variant: `caido_list_requests` to pull the victim's history, then `caido_batch_send` /
-`caido_send_request` with the attacker's session, and `caido_diff_responses` to compare — same
-logic, driven through MCP instead of `requests`.
+**4. Replay, and either reason over the evidence or auto-classify.**
+```bash
+python3 scripts/autorize.py --requests state/recon/victim_reqs.jsonl --config state/autorize.json
+```
+- **Small set (tens of requests):** run with *no* `rules` — every request comes back `REVIEW` with
+  full evidence (per identity: status, `delta_len`, `same_body_as_baseline`, a body `snippet`).
+  Read each and classify with your own judgment. This is where you beat Autorize — you're not
+  blind to a 200-that-actually-says-"access denied-in-the-body".
+- **Large set (hundreds):** turn the fingerprint from step 3 into `rules` and add them to the
+  config so the tool auto-labels, and you only hand-read the ambiguous `REVIEW` ones:
+  ```json
+  "rules": [
+    {"verdict": "ENFORCED", "any": [{"status_in": [401,403]}, {"body_contains": "<denial marker you saw in step 3>"}]},
+    {"verdict": "BYPASSED", "all": [{"status_eq_baseline": true}, {"len_within": 48}]}
+  ]
+  ```
+  Rules are evaluated in order, first match wins; the marker/threshold values are *yours*, taken
+  from calibration, not defaults.
 
-**Autorize's known weakness carries over:** a length/status diff is a heuristic, not proof. Treat
-BYPASSED as a *candidate* and confirm the returned data is genuinely the victim's and genuinely
-sensitive before reporting. Prefer a false "CHECK" you inspect over a missed real bypass.
+**5. Confirm before reporting.** `BYPASSED` from a status/length match is a **candidate, not
+proof** (Autorize's own weakness carries over). Read the actual body: is the returned data
+genuinely the victim's, and genuinely sensitive? A `REVIEW` you inspect beats a missed real bypass.
+
+**Verdicts:** `BYPASSED` = the other identity got what the victim got (authz not enforced) →
+candidate. `ENFORCED` = correctly denied. `REVIEW` = neither clean-cut (e.g. 200 but a different
+length — partial data? filtered fields?) → you read the evidence and decide.
+
+**Caido variant (same logic through MCP):** `caido_list_requests` to pull history →
+`caido_batch_send` with the attacker's session → `caido_diff_responses` to compare. Use it when
+the engagement has Caido wired up; the script is the always-available fallback. Either way *you*
+run it and *you* judge — there's no human in this loop setting rules.
 
 ## Repeater → curl / requests / `caido_send_request`
 
