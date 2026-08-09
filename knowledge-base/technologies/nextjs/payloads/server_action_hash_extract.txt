@@ -1,0 +1,18 @@
+# Next.js Server Action hash -> function-name recovery.
+# Requires productionBrowserSourceMaps enabled: minified chunks contain createServerReference(...)
+# calls that (with the associated source maps) map the Next-Action hash to the original function name.
+# Grep downloaded JS chunks with one of these; Group 1 = action hash (40+ hex), Group 2 = symbol/path.
+#
+# Strict pattern (standard minification):
+createServerReference\)"([a-f0-9]{40,})",\w+\.callServer,void 0,\w+\.findSourceMapURL,"([^"]+)"\)
+#
+# Flexible pattern (various minification styles):
+createServerReference[^"]*"([a-f0-9]{40,})"[^"]*"([^"]+)"\s*\)
+#
+# Workflow:
+#   1. Passively capture requests with Next-Action headers + the JS chunk URLs while browsing.
+#   2. Fetch the referenced JS bundles and any //# sourceMappingURL=*.map files.
+#   3. Run a pattern above to build a hash<->name dictionary (dedupe across builds by name; hashes rotate).
+#   4. Name-driven triage: take a valid POST as a template, swap the Next-Action value to another
+#      discovered action, replay, and test its authorization / input validation / business logic.
+# NOTE: function-name disclosure is NOT a vuln by itself — it only guides discovery.

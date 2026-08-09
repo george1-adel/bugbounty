@@ -1,0 +1,9 @@
+# Next.js compiled server artifacts to target via any LFI / download / path-traversal endpoint.
+# Source: HackTricks Next.js ("Useful server artifacts to target"). These leak secrets/auth logic.
+.env
+.env.local
+.next/routes-manifest.json
+.next/build-manifest.json
+.next/server/pages/api/auth/[...nextauth].js
+next.config.js
+next.config.mjs

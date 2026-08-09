@@ -1,0 +1,23 @@
+# Next.js fingerprint markers & framework-specific paths. Confirm the framework from /_next/ assets,
+# not a single header. Get the version too (it gates almost every CVE).
+#
+# --- paths ---
+/_next/static/
+/_next/static/chunks/app/
+/_next/image
+/_next/static/<buildId>/_buildManifest.js
+/api/auth/signin
+#
+# --- HTML / JS markers ---
+"buildId":"                # printed in root HTML, and in /_next/static/<buildId>/ script srcs
+createServerReference(      # in minified chunks -> Server Action hash<->name mapping
+#
+# --- response headers ---
+x-powered-by: Next.js
+x-nextjs-prerender          # present on prerendered routes (poor RSC-reflection targets)
+x-nextjs-cache
+#
+# --- request/response signals for App Router + RSC/Server Actions ---
+Next-Action:                # request header on Server Action POSTs (value = build-specific hash)
+Content-Type: text/x-component   # RSC Flight responses
+Rsc: 1                      # request header that forces RSC payload on dynamic routes
