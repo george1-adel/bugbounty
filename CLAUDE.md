@@ -188,10 +188,10 @@ finding get "reported" by simply mentioning it in a summary — it isn't filed u
 ## Choosing which specialist to spawn
 
 Sub-agent types live in `.claude/agents/` — one per vulnerability class (`sqli-agent`,
-`xss-agent`, `ssrf-agent`, `idor-agent`, ...), plus `recon-agent`, `validator-agent`, and
-`reporter-agent`. Each tester's own file documents exactly what it covers and which
-`knowledge-base/vulnerabilities/<class>/` directory it will load — check there if you're unsure
-which specialist fits a given surface.
+`xss-agent`, `ssrf-agent`, `idor-agent`, ...), plus `recon-agent`, `validator-agent`,
+`reporter-agent`, and the generic `technology-agent` (see "Technology-based dispatch" below). Each
+tester's own file documents exactly what it covers and which `knowledge-base/vulnerabilities/<class>/`
+directory it will load — check there if you're unsure which specialist fits a given surface.
 
 ### Matching a recon lead to a specialist
 
@@ -260,6 +260,27 @@ should get the dispatch instead.
 Apply the same cross-check for every other class as its `knowledge-base/vulnerabilities/<class>/`
 README gets filled in — this file only documents SSRF, File Upload, and the auth family as worked
 examples, not because they're special-cased in the logic.
+
+### Technology-based dispatch (framework / server / CMS)
+
+Some attack surface exists *because of what the app is built on* — a framework's debug endpoint, a
+server's default route, a CMS's plugin surface, a template engine's SSTI shape. This is handled by
+the generic **`technology-agent`**, and the trigger is recon's **Technology Fingerprinting** output
+(`knowledge-base/reconnaissance/attack_surface_mapping.md`), not a vuln-class lead.
+
+- **When recon reports a technology (framework, web/app server, CMS, notable library, with version)
+  that has a folder under `knowledge-base/technologies/`**, dispatch `technology-agent` — pointing
+  it at that exact folder and the surface to test. Recon *detecting the technology* is the "Attack
+  Surface" trigger here.
+- **`technology-agent` is generic and reused**, unlike the one-agent-per-class vuln testers: the
+  same agent tests whatever technology you name, because which technologies appear is
+  target-dependent. Always name both the technology **and** its `knowledge-base/technologies/<tech>/`
+  folder in the task string — that's how the agent knows which knowledge file to load.
+- **If recon fingerprints a technology that has *no* folder yet**, that's still worth surfacing to
+  the user (you can dispatch `technology-agent` to confirm the version and do public known-CVE
+  correlation, and it will report back that the technology needs a knowledge file) — but don't
+  expect deep tech-specific testing until that folder is populated. Adding one is a copy of
+  `knowledge-base/technologies/TEMPLATE/`.
 
 Rules for spawning:
 - **Scope each task narrowly and concretely.** Name the exact endpoint(s), parameter(s), or code

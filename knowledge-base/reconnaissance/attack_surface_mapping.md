@@ -235,7 +235,16 @@ rely on automation alone — the manual pass is where the good finds are.
 
 ## Technology Fingerprinting
 
-[Your own approach to identifying frameworks, libraries, versions, cloud provider signals.]
+Identify the stack — framework, web/app server, CMS, notable libraries — **and versions** where you
+can get them. This isn't just inventory: it's the trigger for **technology-based dispatch**. When a
+technology you fingerprint has a folder under `../technologies/<tech>/`, that's a concrete lead for
+the orchestrator to send `technology-agent` at it (see the Technologies category README). So report
+each identified technology as a named lead with its version and how you confirmed it — the version
+is what drives which known/version-specific issues apply. Detecting that the technology is present
+is *your* job here; testing it is the specialist's.
+
+[Your own approach to identifying frameworks, libraries, versions, cloud provider signals —
+preferred fingerprinting tools/signatures go here.]
 
 ## Auth Flow Mapping
 

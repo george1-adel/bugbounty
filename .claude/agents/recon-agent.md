@@ -133,7 +133,11 @@ Your final output is the only thing the orchestrator sees — make it a usable m
   plus the per-function breakdown — grouped by function/asset, with method, auth requirement, and
   anything notable (file upload, ID-taking, redirect target, URL-fetching, etc.). Confirm the
   human-eyes click-through pass was actually done and its endpoints folded in.
-- **Technology stack**: frameworks, libraries+versions, CMS, cloud provider signals
+- **Technology stack**: frameworks, libraries+versions, CMS, web/app server, cloud provider
+  signals. **Flag each technology that has a `knowledge-base/technologies/<tech>/` folder as an
+  explicit dispatch lead** for `technology-agent` (with the version and how you confirmed it) — this
+  is the trigger for technology-based testing, see the Technology Fingerprinting section of
+  `knowledge-base/reconnaissance/attack_surface_mapping.md`.
 - **Auth flows**: how login/session/API-key auth works, where tokens live, any multi-tenancy or
   role structure observed
 - **Role × permission matrix** (when the target has roles/tenants): the roles top-to-bottom and,
