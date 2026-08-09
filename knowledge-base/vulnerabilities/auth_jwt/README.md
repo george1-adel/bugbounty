@@ -3,7 +3,6 @@ name: auth_jwt
 description: Authentication and JWT vulnerability detection, exploitation, and validation — login/session flows and token issuance/validation
 ---
 
-## OFFA & 
 # Authentication & JWT Vulnerabilities
 
 ## Attack Surface
