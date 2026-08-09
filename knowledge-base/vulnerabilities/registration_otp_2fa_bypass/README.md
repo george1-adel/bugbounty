@@ -135,7 +135,7 @@ duplicate-check):
 - **Case variation:** `Abc@gmail.com`, `MAybeeEE@GmaiL.coM`
 - **Plus-addressing:** `victim+1@gmail.com`
 - **Whitespace / null bytes:** `attckertest1@gmail.com a`, `...%00@`, `...%09@`, `...%20@`,
-  `evil.com%00@victim.c`, `victim@gmail.com\n`
+  `evil.com  @victim.c`, `victim@gmail.com\n`
 - **Routing tricks:** `victim@gmail.com@attacker.com`, `victim@attacker.com@gmail.com`
 - **CRLF / CC / BCC injection:** `victim@mail.com%0A%0Dcc:hacker@mail.com` (also `bcc:`)
 - **Array / HPP:** `{"email":["victim@mail.com","hacker@mail.com"]}`,
@@ -475,17 +475,6 @@ print("[+]", hits)
 - **TOTP can't be brute-forced in time** → codes rotate every 30s; check for a wide accepted window
   (±1/±2 steps); otherwise focus on response manipulation, direct navigation, session attacks,
   static backup-code brute-force, or an exposed TOTP secret (account export/backup/API).
-
-## OPSEC Notes
-
-- **Response manipulation** is invisible server-side — it only changes what the client receives, so
-  it won't show as a failed auth in logs.
-- **Direct-navigation** attempts may be logged as unauthorized access.
-- **OTP/backup brute-force** generates many failed attempts → triggers account lockout on most modern
-  apps, and is noisy in logs.
-- **Rate-limit bypass via header manipulation** (X-Forwarded-For, etc.) may be detectable by a WAF.
-- **CSRF on 2FA disable** requires victim interaction.
-- **OAuth ROPC** attempts are logged at the token endpoint.
 
 ## Validation
 
