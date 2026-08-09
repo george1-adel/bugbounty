@@ -182,9 +182,30 @@ the same endpoint — whether the server's *fetch* of the URL can be abused (SSR
 specialists' Attack Surface sections like this, propose both in the dispatch plan, each scoped to
 its own concern, rather than picking one arbitrarily.
 
+**Worked example — the four auth-family classes.** Four specialists all live in "authentication"
+territory and overlap enough that recon's own suggested tag matters less than usual here — check
+each candidate's Attack Surface section explicitly rather than pattern-matching on the word
+"auth":
+- `auth-bypass` — the login mechanism itself: a login form/endpoint, brute-force/lockout behavior,
+  session-boundary questions. Propose `auth-bypass-agent`.
+- `oauth` — anything with "Login with Google/Facebook/GitHub", SSO, `/authorize`, `/callback`,
+  `.well-known/openid-configuration`, or a "connect this integration" flow. Propose `oauth-agent`.
+- `registration_otp_2fa_bypass` — signup/registration forms, email-verification links, OTP
+  send/verify endpoints, and 2FA setup/verify/disable. Propose `registration-otp-2fa-bypass-agent`.
+- `reset_password` — forgot-password / reset-password / account-recovery flows specifically.
+  Propose `reset-password-agent`.
+
+A lead that's just "there's a login page" only matches `auth-bypass`. A lead that's "there's a
+login page **and** a 'forgot password' link" matches both `auth-bypass` (the login form) and
+`reset_password` (the recovery flow) — propose both, scoped to their own endpoints, same as the
+SSRF/File-Upload overlap above. Don't default everything auth-shaped to `auth-bypass-agent` just
+because its knowledge file happens to still contain some historical content on the other three
+topics too — the dedicated specialists have deeper, more current coverage of their sub-topics and
+should get the dispatch instead.
+
 Apply the same cross-check for every other class as its `knowledge-base/vulnerabilities/<class>/`
-README gets filled in — this file only documents SSRF and File Upload as worked examples, not
-because they're special-cased in the logic.
+README gets filled in — this file only documents SSRF, File Upload, and the auth family as worked
+examples, not because they're special-cased in the logic.
 
 Rules for spawning:
 - **Scope each task narrowly and concretely.** Name the exact endpoint(s), parameter(s), or code

@@ -1,12 +1,29 @@
 ---
-name: authbypass-authentication-flaws
+name: auth_bypass
 description: >-
-  Authentication bypass testing playbook. Use when assessing login flows, password reset logic, account recovery, MFA bypass, token predictability, brute-force resistance, and session boundary flaws.
+  Authentication bypass testing playbook — the login mechanism itself: SQL injection login
+  bypass, account enumeration, brute-force/credential-stuffing resistance, username/password
+  field manipulation, session boundary flaws, CAPTCHA/verification bypass patterns, and insecure
+  token/randomness prediction.
 ---
 
-# SKILL: Authentication Bypass — Expert Attack Playbook
+# Authentication Bypass — Expert Attack Playbook
 
-> **AI LOAD INSTRUCTION**: Expert authentication bypass techniques. Covers SQL injection-based login bypass, password reset flaws, token predictability, account enumeration, brute force bypass, and multi-factor auth bypass. Distinct from JWT/OAuth (covered in ../jwt-oauth-token-attacks/SKILL.md). Focus on the login mechanism itself.
+**Scope note — read this before dispatching or working this class**: this file's original scope
+overlapped with three other, now-dedicated classes that go substantially deeper on their specific
+sub-topics. Use *this* file for the login mechanism itself (SQLi login bypass, account
+enumeration, brute-force/rate-limit bypass, session boundary flaws, field manipulation,
+CAPTCHA/verification bypass, token/randomness prediction). For these specific sub-topics, use the
+dedicated class instead — it has more current, more detailed coverage than the corresponding
+section left in this file below:
+- **Password reset / forgot-password flaws** → `reset_password` (`reset-password-agent`)
+- **OAuth / SSO / OpenID Connect flaws** → `oauth` (`oauth-agent`)
+- **Registration, email verification, OTP, and 2FA/MFA setup-verify-disable flaws** →
+  `registration_otp_2fa_bypass` (`registration-otp-2fa-bypass-agent`)
+
+The sections below covering those topics are kept for now rather than deleted (not mine to
+remove without checking with whoever wrote them) — treat the dedicated files as canonical when
+they disagree with anything here.
 
 ## 0. AUTHORIZED CREDENTIAL TEST PLANNING
 

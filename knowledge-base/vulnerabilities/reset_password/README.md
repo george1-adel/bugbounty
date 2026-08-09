@@ -27,29 +27,19 @@ field, race conditions, 2FA not re-enforced, sessions not invalidated). Impact t
 + victim click → targeted ATO; predictable/leaked tokens → **silent** ATO; recipient injection →
 **mass** ATO.
 
-## Engagement Logging
+## Project Integration Notes
 
-Check for `./engagement/` directory. If absent, proceed without logging.
-
-When an engagement directory exists:
-- Print `[reset_password] Activated → <target>` to the screen on activation.
-- **Evidence** → save significant output to `engagement/evidence/` with descriptive filenames
-  (e.g., `host-poison-poc.txt`, `token-samples.txt`, `email-injection-collab.txt`).
-
-## State Management
-
-Call `get_state_summary()` from the state MCP server to read current engagement state. Use it to:
-- Skip re-testing targets, parameters, or vulns already confirmed
-- Leverage existing credentials or access for this technique
-- Understand what's been tried and failed (check Blocked section)
-
-Your return summary must include:
-- New targets/hosts discovered (with ports and services)
-- New credentials or tokens found
-- Access gained or changed (user, privilege level, method)
-- Vulnerabilities confirmed (with status and severity)
-- Pivot paths identified (what leads where)
-- Blocked items (what failed and why, whether retryable)
+This file is a pure knowledge/methodology reference, read by `reset-password-agent`
+(`.claude/agents/reset-password-agent.md`) — it has no engagement-state or logging mechanism of
+its own; that's all owned by the agent definition and the orchestrator:
+- Evidence goes in the agent's final report back to the orchestrator (its "What to return"
+  contract), not a local `engagement/evidence/` directory.
+- Prior coverage/state lives in `state/COVERAGE.md`, maintained by the orchestrator — the
+  orchestrator checks it before dispatching, so `reset-password-agent` doesn't need to query
+  anything itself; it just works the specific surface named in its task.
+- Authenticated sessions (if this reset flow needs to be tested from a logged-in context) come
+  from `state/session.md`, captured by `recon-agent` — see
+  `knowledge-base/reconnaissance/attack_surface_mapping.md`.
 
 ## Prerequisites
 
