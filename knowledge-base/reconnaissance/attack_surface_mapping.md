@@ -56,12 +56,54 @@ Once authenticated:
    attack surface map is organized by what the URLs actually *do*, which is what the orchestrator
    and specialists actually need when deciding what to test and how.
 
+4. **Explore at the highest privilege first, and build the role × permission matrix.** Functions
+   and options only appear under certain conditions (uploading a PDF may expose different options
+   than uploading a text file), so browse the app thoroughly as the *highest* role before mapping
+   — hidden functions you never surface are functions no specialist ever tests. Where the app has
+   roles/tenants, record the role list top-to-bottom and, per function, who's allowed. Hand this
+   matrix to the orchestrator: it's what `bfla-agent`/`idor-agent` need to test adjacent role
+   pairs (see `../vulnerabilities/bfla/README.md`). Note the owner-vs-invited-admin nuance —
+   same-named roles often differ on security/account-settings actions.
+
 [Your own refinements go here as we continue — e.g. what counts as a distinct "function" on a
 given target, how deep/bounded the crawl should be, which crawler(s) to prefer.]
 
 ## Endpoint & Parameter Discovery
 
-[Your own approach to crawling, JS analysis, API spec discovery, parameter mining.]
+### JavaScript analysis (high-yield — a distinct source of endpoints, secrets, and request shapes)
+
+The JS bundles are a treasure map. Three things to pull from them:
+
+1. **Endpoints not visible from the crawl.** Extract every URL/path from the JS. These fall into
+   useful buckets:
+   - Endpoints needing **no auth** at all → test directly.
+   - Endpoints needing only a **valid session** (not a high role) → if one lives on a subdomain
+     you can log into, reuse *that* session's cookies against it. Watch the trap: an endpoint that
+     returns `forbidden` isn't necessarily role-gated — you may just be sending a *guest* cookie
+     when it needs an *authenticated* one. Log in and retry with a real session before concluding.
+   - Endpoints needing a **specific request shape / `Content-Type`.** Many JS-discovered endpoints
+     reject a plain JSON body and require an exact format (e.g. a GraphQL-style
+     `application/json`-plus-suffix media type); the wrong shape returns 401/403/forbidden and
+     *looks* protected when it's just malformed. Note the expected shape when you record the
+     endpoint.
+2. **Secrets / leaks.** Grep the JS for API keys, tokens, and credentials — one of the highest-ROI
+   recon activities (the source material landed multiple P-severity bugs this way). Do it both
+   manually (surest) and with a script:
+   - Use a strong regex for key/token shapes, and **account for values containing `.` and `/`** —
+     naive regexes stop at the first dot and miss real keys (e.g. a third-party auth header that's
+     JSON-ish and starts with two chars + a dot). Match both the old and new value shapes.
+   - Give the scanner an option to **inject manual headers/cookies**, so it can reach endpoints
+     that only respond to an authenticated session (feed it `state/session.md`).
+   - Vet candidate leaks (web search / manual check) before reporting — most regex hits are noise;
+     confirm a key is live and in-scope before filing.
+3. **Vulnerable client-side functions** — DOM sinks (DOM XSS), client-side filters you can bypass,
+   feature flags — surfaced by reading the JS, then handed to the matching specialist as a lead.
+
+Prefer manual reading for the high-value parts (endpoints, secrets); automate the sweep, but don't
+rely on automation alone — the manual pass is where the good finds are.
+
+[Your own additions — crawling depth/bounds, API-spec discovery, parameter mining with `arjun`
+(see `../methodology/agent_tooling.md`).]
 
 ## Technology Fingerprinting
 

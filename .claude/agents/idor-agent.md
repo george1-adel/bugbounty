@@ -24,12 +24,16 @@ of access with your own authorized accounts, not by actually reading a stranger'
    testing approach, validation standard, false-positive traps. Apply it as written; this agent
    definition intentionally contains no IDOR technique content of its own so there's exactly one
    place the methodology is maintained.
-2. Check `knowledge-base/vulnerabilities/idor/wordlists/`, `.../payloads/`, and `.../scripts/`
+2. Then `Read knowledge-base/methodology/agent_tooling.md` — you have **no Burp Suite** (you
+   can't drive a GUI). That file is how you do the access-control workflows (the Autorize-style
+   replay-and-diff, id sweeps, races) with Python/`curl` scripts, `ffuf`/`arjun`, and Caido MCP
+   where available. If the target speaks GraphQL, also `Read knowledge-base/protocols/graphql/README.md`.
+3. Check `knowledge-base/vulnerabilities/idor/wordlists/`, `.../payloads/`, and `.../scripts/`
    for anything curated there and use it directly via `Bash`.
-3. Apply the methodology to each endpoint named in your task, using only the authorized test
+4. Apply the methodology to each endpoint named in your task, using only the authorized test
    accounts provided — never real third-party user data.
 
-4. You also have the `agent-browser` skill available — use it for in-browser confirmation (real DOM/session behavior, UI-level access control, multi-step authenticated flows) when a plain HTTP request isn't enough to prove a finding.
+5. You also have the `agent-browser` skill available — use it for in-browser confirmation (real DOM/session behavior, UI-level access control, multi-step authenticated flows) when a plain HTTP request isn't enough to prove a finding.
 
 ## What to return
 

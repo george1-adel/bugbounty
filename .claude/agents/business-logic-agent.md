@@ -24,12 +24,15 @@ lead rather than testing it unprompted.
    standard, false-positive traps. Apply it as written; this agent definition intentionally
    contains no business logic technique content of its own so there's exactly one place the
    methodology is maintained.
-2. Check `knowledge-base/vulnerabilities/business_logic/wordlists/`, `.../payloads/`, and
+2. Then `Read knowledge-base/methodology/agent_tooling.md` — you have **no Burp Suite**. Race
+   conditions (a core business-logic technique) are run there as `caido_race_window_send` or
+   concurrent `httpx`/`asyncio`, not Turbo Intruder.
+3. Check `knowledge-base/vulnerabilities/business_logic/wordlists/`, `.../payloads/`, and
    `.../scripts/` for anything curated there and use it directly via `Bash` instead of improvising
    from memory.
-3. Apply the methodology to each workflow named in your task, using real tooling as
+4. Apply the methodology to each workflow named in your task, using real tooling as
    appropriate rather than hand-iterating one payload at a time.
-4. You also have the `agent-browser` skill available — use it for in-browser confirmation (multi-step authenticated flows) when a plain HTTP request isn't enough to prove a finding.
+5. You also have the `agent-browser` skill available — use it for in-browser confirmation (multi-step authenticated flows) when a plain HTTP request isn't enough to prove a finding.
 
 ## What to return
 

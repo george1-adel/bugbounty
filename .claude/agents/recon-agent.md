@@ -76,6 +76,13 @@ Your final output is the only thing the orchestrator sees — make it a usable m
 - **Technology stack**: frameworks, libraries+versions, CMS, cloud provider signals
 - **Auth flows**: how login/session/API-key auth works, where tokens live, any multi-tenancy or
   role structure observed
+- **Role × permission matrix** (when the target has roles/tenants): the roles top-to-bottom and,
+  per function, who's allowed — plus the owner-vs-invited-admin differences on security/settings
+  actions. The orchestrator needs this to dispatch `bfla-agent`/`idor-agent` by adjacent role
+  pairs and cross-org (see `knowledge-base/reconnaissance/attack_surface_mapping.md`).
+- **JS-derived findings**: endpoints extracted from JS not seen in the crawl (with any special
+  request-shape/`Content-Type` they need), and any candidate secrets/leaks found in the bundles
+  (vetted, in-scope) — see the JavaScript-analysis section of the methodology file.
 - **Leads**: specific endpoint+parameter combinations that look worth a specialist's attention,
   each tagged with which vulnerability class you'd suspect and why (this is what the orchestrator
   uses to build the Checkpoint 1 dispatch plan — be concrete, not "check auth stuff")

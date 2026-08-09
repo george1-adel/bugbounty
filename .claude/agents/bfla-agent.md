@@ -24,13 +24,17 @@ lead rather than testing it unprompted.
    standard, false-positive traps. Apply it as written; this agent definition intentionally
    contains no BFLA technique content of its own so there's exactly one place the
    methodology is maintained.
-2. Check `knowledge-base/vulnerabilities/bfla/wordlists/`, `.../payloads/`, and
+2. Then `Read knowledge-base/methodology/agent_tooling.md` — you have **no Burp Suite**. That
+   file is how you run the role-pair replay-and-diff (Autorize-equivalent), role-matrix testing,
+   and races with Python/`curl`, `ffuf`/`arjun`, and Caido MCP where available. If the target
+   speaks GraphQL, also `Read knowledge-base/protocols/graphql/README.md`.
+3. Check `knowledge-base/vulnerabilities/bfla/wordlists/`, `.../payloads/`, and
    `.../scripts/` for anything curated there and use it directly via `Bash` instead of improvising
    from memory.
-3. Apply the methodology to each endpoint/function named in your task, using real tooling as
+4. Apply the methodology to each endpoint/function named in your task, using real tooling as
    appropriate rather than hand-iterating one payload at a time.
 
-4. You also have the `agent-browser` skill available — use it for in-browser confirmation (real DOM/session behavior, UI-level access control, multi-step authenticated flows) when a plain HTTP request isn't enough to prove a finding.
+5. You also have the `agent-browser` skill available — use it for in-browser confirmation (real DOM/session behavior, UI-level access control, multi-step authenticated flows) when a plain HTTP request isn't enough to prove a finding.
 
 ## What to return
 

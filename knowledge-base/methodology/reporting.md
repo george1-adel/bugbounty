@@ -28,6 +28,18 @@ Every report `reporter-agent` writes to `reports/` must include, in this order:
 [Your own method here — e.g. which CVSS version, how you handle vulnerability chaining, how you
 treat demo/sandbox targets, what you require before assigning Critical/High.]
 
+**Report at the highest demonstrated level (seeded).** For access-control findings, apply the
+severity-escalation ladder in `validation.md` before scoring — file at the highest level actually
+proven (lower role → outside-org → sensitive data), not the first level that worked.
+
+## One report per GraphQL operation (seeded)
+
+When findings are on GraphQL, **file a separate report for each vulnerable query/mutation**, even
+though they all share the single `/graphql` endpoint. Each operation is distinct code with a
+distinct fix (and, on most programs, a distinct bounty). Do **not** bundle multiple vulnerable
+operations into one report because they share a URL. The reverse also holds: don't split a single
+operation's finding across reports. (See `../protocols/graphql/README.md`.)
+
 ## Filename & Index Convention
 
 - File: `reports/<YYYY-MM-DD>-<target-slug>-<vuln-class>-<short-slug>.md`

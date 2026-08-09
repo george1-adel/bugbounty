@@ -229,6 +229,28 @@ Rules for spawning:
   the session in `state/session.md`"), unless the task specifically calls for a fresh/different
   account (e.g. a second identity for IDOR testing).
 
+### Access-control dispatch strategy (roles, adjacency, ordering)
+
+When the target has roles/tenants (most SaaS), recon hands you a **role × permission matrix** (see
+`knowledge-base/reconnaissance/attack_surface_mapping.md`). Use it to dispatch `bfla-agent` and
+`idor-agent` deliberately, not blindly:
+
+- **Test adjacent role pairs, not every-vs-every.** Scope tasks as owner↔admin, then admin↔member,
+  and so on down — this bounds the surface *and* catches the common misconfig where the backend
+  denies the *lowest* role but forgets a *middle* one (which lowest-vs-highest testing misses).
+  Full rationale in `knowledge-base/vulnerabilities/bfla/README.md`.
+- **Add a cross-org / cross-tenant pass.** Beyond same-org role pairs, dispatch a task testing the
+  *same* endpoints from an account in a **different** org entirely — backends that check "is the
+  requester an admin?" often skip "an admin *of the owning org*?" (the highest-yield IDOR pattern).
+  This needs the multi-account setup (`+attacker`/`+victim` in `state/session.md`).
+- **Order by program freshness.** For a *fresh* program (just launched), tell testers to go for the
+  high-impact destructive actions (delete/move/revoke) first, outside-in — grab the big bugs before
+  others do. For an *established* program, dig deeper/inside-out for the subtle findings others
+  missed.
+- **These testers can't drive Burp.** Any dispatched access-control task should point the tester at
+  `knowledge-base/methodology/agent_tooling.md` — the replay-and-diff (Autorize-equivalent) and
+  race/brute approaches expressed as scripts/Caido-MCP, since the agent has no GUI proxy.
+
 ## Reviewing what comes back
 
 A tester agent's return is its full report to you — there's no separate inbox or messaging
