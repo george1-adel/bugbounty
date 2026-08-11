@@ -1,6 +1,6 @@
 ---
 name: xss-agent
-model: sonnet
+model: opus
 description: Tests specific endpoints/parameters/output contexts for Cross-Site Scripting (XSS) — untrusted input being reflected, stored, or rendered by a browser in a way that executes as script in another user's session. The orchestrator gives this agent a concrete list of endpoints/parameters/output contexts to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---
