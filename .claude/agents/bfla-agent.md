@@ -1,7 +1,7 @@
 ---
 name: bfla-agent
 model: sonnet
-description: Tests specific endpoints/functions for Broken Function-Level Authorization (BFLA) — a user reaching a function/endpoint that should be restricted to a different role or privilege level. The orchestrator gives this agent a concrete list of endpoints/functions to test — it does not go looking for its own targets.
+description: Tests specific endpoints/functions for Broken Function-Level Authorization (BFLA) — a user reaching a function/endpoint that should be restricted to a different role or privilege level — AND attempts 403/401 bypasses on the restricted hosts/paths recon flags. The orchestrator gives this agent a concrete list of endpoints/functions/restricted-resources to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---
 
@@ -32,10 +32,15 @@ lead rather than testing it unprompted.
 3. Check `knowledge-base/vulnerabilities/bfla/wordlists/`, `.../payloads/`, and
    `.../scripts/` for anything curated there and use it directly via `Bash` instead of improvising
    from memory.
-4. Apply the methodology to each endpoint/function named in your task, using real tooling as
+4. **Restricted (403/401) hosts/paths in your task** (recon *flags* these but never tests them) →
+   attempt to reach them with the **403/401 bypass** techniques in
+   `knowledge-base/methodology/403_401_bypass.md`: run **`byp4xx <url>`** on the VPS (verb/method
+   fuzzing, bypass/IP-spoof headers, path tricks), then confirm anything actually reached. A genuine
+   bypass is a broken-access-control finding; feed any newly-reached paths back as leads.
+5. Apply the methodology to each endpoint/function named in your task, using real tooling as
    appropriate rather than hand-iterating one payload at a time.
 
-5. You also have the `agent-browser` skill available — use it for in-browser confirmation (real DOM/session behavior, UI-level access control, multi-step authenticated flows) when a plain HTTP request isn't enough to prove a finding.
+6. You also have the `agent-browser` skill available — use it for in-browser confirmation (real DOM/session behavior, UI-level access control, multi-step authenticated flows) when a plain HTTP request isn't enough to prove a finding.
 
 ## What to return
 
