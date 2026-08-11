@@ -39,6 +39,26 @@ curl -s "https://crt.sh/?q=%.${TARGET}&output=json" | jq -r '.[].name_value' | s
 #   github-subdomains / gitlab-subdomains (-t ~/.tokens)
 ```
 
+### API keys & config files (this is what makes passive worth running)
+
+The passive sources read their API keys from fixed config paths — **fuller keys = far more
+results**. A missing file just thins output (never fatal), but keep these populated:
+
+| Tool | Config path(s) | Holds |
+|------|----------------|-------|
+| `subfinder` | `~/.config/subfinder/provider-config.yaml`, `~/.config/subfinder/config.yaml` | provider API keys + settings |
+| `amass` | `~/.config/amass/config.yaml`, `~/.config/amass/datasources.yaml` | data sources + API keys |
+| `findomain` | `~/.config/findomain/config.toml` | source API keys |
+| `github-subdomains` / `gitlab-subdomains` | `~/.tokens` | GitHub/GitLab personal access tokens |
+
+```bash
+# Sanity-check keys/tokens before the passive run (warn, don't block):
+for f in ~/.config/subfinder/provider-config.yaml ~/.config/amass/config.yaml \
+         ~/.config/findomain/config.toml ~/.tokens; do
+  [ -s "$f" ] && echo "[ok]   $f" || echo "[warn] missing/empty: $f (results will be thinner)"
+done
+```
+
 ## 2. DNS-resolve (confirm existence — the main filter)
 
 Passive lists are full of stale/dead names. Resolving is what makes the list trustworthy, and it
