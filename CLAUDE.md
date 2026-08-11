@@ -185,6 +185,13 @@ validation/reporting like any other. This targeted, tech-matched CVE scan is *no
 template blast forbidden for large subdomain scopes — it's bounded to Shodan-identified in-scope
 products. See `knowledge-base/reconnaissance/shodan_recon/README.md`.
 
+**Dorking + leak hunting runs every engagement too.** Spawn `dorks-agent` for the target — it runs
+the curated Google-dork categories (`knowledge-base/reconnaissance/dorking/categories/*.txt`) **scoped
+to the in-scope domains** to surface exposed files, leaked secrets/data, and hidden endpoints, via the
+WebSearch tool (or Google CSE API if keyed). Passive → local, no VPS. URL hits fold into
+`endpoints.md`; leak hits come back as candidates for validation. See
+`knowledge-base/reconnaissance/dorking/README.md`.
+
 ## Large targets — batched dispatch (100 at a time)
 
 A big asset list (a thousand-plus subdomains, up to 100k) must **never** be fed whole into the
@@ -272,8 +279,9 @@ finding get "reported" by simply mentioning it in a summary — it isn't filed u
 
 Sub-agent types live in `.claude/agents/` — one per vulnerability class (`sqli-agent`,
 `xss-agent`, `ssrf-agent`, `idor-agent`, ...), plus `recon-agent`, `subdomain-enum-agent`,
-`shodan-agent`, `validator-agent`, `reporter-agent`, the generic `technology-agent` (see "Technology-based dispatch" below), and
-`tips-agent` (applies the user's curated tips collection — see "Tips" below). Each
+`shodan-agent`, `validator-agent`, `reporter-agent`, the generic `technology-agent` (see "Technology-based dispatch" below),
+`tips-agent` (applies the user's curated tips collection — see "Tips" below), and `dorks-agent`
+(dedicated Google-dorking + leak hunting). Each
 tester's own file documents exactly what it covers and which `knowledge-base/vulnerabilities/<class>/`
 directory it will load — check there if you're unsure which specialist fits a given surface.
 

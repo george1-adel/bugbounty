@@ -1,0 +1,75 @@
+# Category: Vulnerable Files (exposed files, dir listings, vulnerable CMS/panels).
+# Source: GHDB-style dorks collected by George. dorks-agent runs these SCOPED to the
+# in-scope target — prepend/replace with site:{DOMAIN} (raw GHDB dorks hit random hosts =
+# out of scope). Run via WebSearch (or Google CSE); passive -> local. Add categories as new
+# files in this dir.
+
+intitle:"index of" "*.phtml" site:.edu
+allintext:wp-includes/rest-api
+inurl:.com index of movies
+intitle:index.of.etc
+intitle:"index of" "*.pl"
+intitle:"index of" "*.php"
+intitle:"index of" "*.phtml"
+inurl:*gov intitle:"index of" "docker-compose"
+intitle:"Index of" site:.in
+intitle:"index of" "pres.xml"
+intitle:"index of" "master03.xml"
+intitle:"index of" "stylesheet.css"
+intext:"powered by BlueCMS v1.6"
+intitle:"index of" "/cgi-bin" "admin"
+intitle:"index of" "/sql" "admin"
+inurl:cgi.asx?StoreID
+inurl:" WWWADMIN.PL" intitle:"wwwadmin"
+inurl:changepassword.cgi -cvs
+intitle:mywebftp "Please enter your password"
+intitle:"Directory Listing" "tree view"
+ezBOO "Administrator Panel" -cvs
+intitle:"ASP FileMan" Resend -site:iisworks.com
+intitle:"phpremoteview" filetype:php "Name, Size,
+"File Upload Manager v1.3" "rename to"
+inurl:click.php intext:PHPClickLog
+"powered by YellDL"
+filetype:cgi inurl:cachemgr.cgi
+ext:asp inurl:DUgallery intitle:"3.0" -site:dugall
+ext:asp "powered by DUForum" inurl:(messages|details|login|default|register) -site:duware.com
+"Powered by Land Down Under 601"
+inurl:php.exe filetype:exe -example.com
+filetype:mdb inurl:"news/news"
+filetype:pl -intext:"/usr/bin/perl" inurl:webcal (inurl:webcal | inurl:add | inurl:delete | inurl:config)
+inurl:cgi-bin inurl:bigate.cgi
+intitle:"SSHVnc Applet"OR intitle:"SSHTerm Applet"
+intitle:"PHPstat" intext:"Browser" intext:"PHPstat setup"
+filetype:mdb "standard jet" (password | username | user | pass)
+PHPFreeNews inurl:Admin.php
+"Powered by FlexPHPNews" inurl:news | inurl:press
+"Powered by Gravity Board"
+"Powered by SilverNews"
+"Powered By: Simplicity oF Upload" inurl:download.php | inurl:upload.php
+inurl:nquser.php filetype:php
+"Powered by FunkBoard"
+"Powered by Xcomic"
+"Warning:" "Cannot execute a blank command in"
+"Mail-it Now!" intitle:"Contact form" | inurl:contact.php
+"maxwebportal" inurl:"default" "snitz forums" +"homepage" -intitle:maxwebportal
+"e107.org 2002/2003" inurl:forum_post.php?nt
+inurl:cartwiz/store/index.asp
+intitle:"Control panel" "Control Panel Login" ArticleLive inurl:admin -demo
+"powered by my little forum"
+"powered by mailgust"
+intitle:"CJ Link Out V1"
+inurl:guestbook/guestbooklist.asp "Post Date" From
+inurl:updown.php | intext:"Powered by PHP Uploader Downloader"
+inurl:"simplenews/admin"
+allinurl:forcedownload.php?file=
+-site:simplemachines.org "These are the paths and URLs to your SMF installation"
+inurl:demo.browse.php intitle:getid3
+index of admin/fckeditor/editor/filemanager/
+intitle:"index of" "nrpe.cfg"
+index.of.?.frm
+"index of" "Production.json"
+"Index of" "upload_image.php"
+intitle:"index of" "schema.sql"
+"index of /" intext:wp-config "zip"
+inurl:/supportboard
+intitle: Index of /assets/admin/system
