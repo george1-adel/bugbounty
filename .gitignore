@@ -12,3 +12,8 @@ state/browser_auth.json
 # Gmail App Password for OTP retrieval during account registration — a real credential,
 # standing across engagements (not per-engagement like the files above). Never commit.
 state/gmail_credentials.md
+
+# GitHub Personal Access Tokens for the github_dorker secret-discovery tool — real credentials,
+# standing across engagements. Never commit.
+state/github_tokens.env
+results/

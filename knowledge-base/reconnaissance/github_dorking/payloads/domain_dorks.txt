@@ -1,0 +1,46 @@
+# Domain/target-scoped dork templates
+# Replace {TARGET} with the target domain (e.g. example.com)
+#
+# Usage: for each line, replace {TARGET} and execute as a GitHub code search query
+
+"{TARGET}" password
+"{TARGET}" secret
+"{TARGET}" api_key
+"{TARGET}" token
+"{TARGET}" credentials
+"{TARGET}" connectionstring
+"{TARGET}" aws_secret_access_key
+"{TARGET}" DB_PASSWORD
+"{TARGET}" password language:bash
+"{TARGET}" password language:python
+"{TARGET}" password language:ruby
+"{TARGET}" password language:java
+"{TARGET}" password language:php
+"{TARGET}" send_keys
+"{TARGET}" Authorization_bearer:
+"{TARGET}" admin password
+"{TARGET}" ldap password
+"{TARGET}" ftp
+"{TARGET}" ssh
+"{TARGET}" SAML
+"{TARGET}" oauth
+"@{TARGET}" token
+"@{TARGET}" password
+"{TARGET}.atlassian" password
+"{TARGET}.okta" password
+"corp.{TARGET}" password
+"jira.{TARGET}" password
+"{TARGET}.onelogin" password
+"{TARGET}.service-now" password
+"{TARGET}" form_key
+"{TARGET}" CSRF
+"{TARGET}" SAML auth
+"{TARGET}" Web token
+"{TARGET}" cpanel
+"{TARGET}" cpanel password
+"{TARGET}" userid
+"{TARGET}" api.credentials
+"{TARGET}" user password
+"{TARGET}" .env.development
+"{TARGET}" super admin
+"{TARGET}" private user

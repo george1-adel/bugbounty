@@ -1,0 +1,95 @@
+# Sensitive file names and extensions — for filename:/extension: dorks
+# Source: knowledge-base/reconnaissance/githubdork.md
+
+# Environment and configuration files
+.env
+.env.development
+.env.production
+.env.local
+config.json
+config.php
+config.yml
+configuration.php
+settings.py
+wp-config.php
+application.properties
+appsettings.json
+database.yml
+secrets.yml
+master.key
+prod.exs
+prod.secret.exs
+deployment-config.json
+docker-compose.yml
+beanstalkd.yml
+
+# Credential files
+.git-credentials
+.netrc
+_netrc
+.npmrc
+.dockercfg
+.htpasswd
+.pgpass
+.s3cfg
+credentials
+shadow
+passwd
+
+# Key files
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+
+# Shell history
+.bash_history
+.sh_history
+.zsh_history
+.history
+.cshrc
+.bashrc
+.bash_profile
+
+# FTP/SSH/remote configs
+.ftpconfig
+.remote-sync.json
+sftp-config.json
+filezilla.xml
+recentservers.xml
+sshd_config
+express.conf
+server.cfg
+ventrilo_srv.ini
+WebServers.xml
+
+# Database configs
+dbeaver-data-sources.xml
+connections.xml
+robomongo.json
+logins.json
+
+# Recovery codes
+github-recovery-codes.txt
+gitlab-recovery-codes.txt
+discord_backup_codes.txt
+
+# IDE configs
+idea14.key
+sftp.json
+
+# CI/CD
+.travis.yml
+Jenkinsfile
+
+# Extensions to search
+.pem
+.ppk
+.sql
+.env
+.cfg
+.ini
+.properties
+.sls
+.ica
+.avastlic

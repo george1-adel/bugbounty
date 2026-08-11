@@ -1,0 +1,39 @@
+# Organization-scoped dork templates
+# Replace {ORG} with the target's GitHub organization name
+#
+# Usage: for each line, replace {ORG} and execute as a GitHub code search query
+
+org:{ORG} "api_key"
+org:{ORG} "api_secret"
+org:{ORG} "aws_access_key_id"
+org:{ORG} "aws_secret_access_key"
+org:{ORG} "password" filename:.env
+org:{ORG} filename:.env
+org:{ORG} filename:config.json "password"
+org:{ORG} extension:pem
+org:{ORG} filename:id_rsa
+org:{ORG} "sk_live_"
+org:{ORG} "ghp_"
+org:{ORG} "xoxb-" OR "xoxp-"
+org:{ORG} "SG."
+org:{ORG} "AKIA"
+org:{ORG} "private_key"
+org:{ORG} "client_secret"
+org:{ORG} filename:.git-credentials
+org:{ORG} filename:.htpasswd
+org:{ORG} filename:.npmrc "_auth"
+org:{ORG} filename:.dockercfg "auth"
+org:{ORG} filename:wp-config.php
+org:{ORG} "https://hooks.slack.com/services/"
+org:{ORG} filename:settings.py "SECRET_KEY"
+org:{ORG} filename:master.key path:config
+org:{ORG} "BEGIN RSA PRIVATE KEY"
+org:{ORG} "jdbc:mysql://" "password"
+org:{ORG} "mongodb+srv://"
+org:{ORG} filename:credentials "aws_access_key_id"
+org:{ORG} filename:.s3cfg
+org:{ORG} filename:.bash_profile "aws"
+org:{ORG} "Authorization: Bearer"
+org:{ORG} "token" filename:.bash_history
+org:{ORG} "https://"
+org:{ORG} "host:"
