@@ -33,7 +33,13 @@ lead rather than testing it unprompted.
    POST=self-XSS, cookie=watering-hole) and **where it reflects** (context), characterize the WAF
    (catch/bypass), break out of the context, and assess weaponization against the compensating
    controls — don't stop at `alert(1)`.
-5. You also have the `agent-browser` skill — use it for in-browser confirmation (actual JS execution,
+5. **Mind third-party code** (see the README's "Third-party code" section). XSS *inside* a framework/
+   library (React/Angular/jQuery/lodash) or a vendor-hosted/pre-built page (Microsoft, CloudFront
+   404s) is CVE research, not app-misconfig — **don't chase it**, and a scanner "vulnerable version"
+   hit is not a bug. Focus on the app's **custom** JS/endpoints. Route a genuine third-party-CVE
+   candidate to the orchestrator as a lead for `dependency-agent`. The one third-party angle worth
+   pursuing yourself: a **CSP-allowed external host that's takeoverable** (host your payload within CSP).
+6. You also have the `agent-browser` skill — use it for in-browser confirmation (actual JS execution,
    DOM-based source→sink) when a plain HTTP request isn't enough to prove a finding.
 
 ## What to return
