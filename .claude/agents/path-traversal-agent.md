@@ -1,5 +1,6 @@
 ---
 name: path-traversal-agent
+model: sonnet
 description: Tests specific endpoints/parameters for Path Traversal / LFI / RFI — user-controlled input reaching a filesystem path (or remote include) in a way that escapes the intended directory. The orchestrator gives this agent a concrete list of endpoints/parameters to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

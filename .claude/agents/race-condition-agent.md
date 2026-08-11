@@ -1,5 +1,6 @@
 ---
 name: race-condition-agent
+model: sonnet
 description: Tests specific endpoints/workflows for Race Conditions / TOCTOU — concurrent requests hitting a check-then-act sequence in a way that lets an attacker win a timing window the application assumed was safe. The orchestrator gives this agent a concrete list of endpoints/workflows to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

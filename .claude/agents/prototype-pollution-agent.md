@@ -1,5 +1,6 @@
 ---
 name: prototype-pollution-agent
+model: sonnet
 description: Tests specific endpoints/parameters for Prototype Pollution — untrusted input reaching an object-merge/assignment operation in a way that modifies a base object/prototype shared across the application. The orchestrator gives this agent a concrete list of endpoints/parameters to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

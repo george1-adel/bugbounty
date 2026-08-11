@@ -1,0 +1,26 @@
+# Harvesting leaked (esp. unpredictable/UUID) ids from archives & OSINT — an "unguessable" id you
+# can LEAK is still exploitable. Source: HackTricks IDOR ("Hacking Unpredictable IDORs").
+# Replace {DOMAIN}/{APIKEY}. Then regex the collected URLs for UUIDs and feed them to the IDOR.
+
+# Wayback Machine (CDX):
+https://web.archive.org/cdx/search/cdx?url=*.{DOMAIN}/*&output=text&fl=original&collapse=urlkey
+
+# AlienVault OTX:
+https://otx.alienvault.com/api/v1/indicators/hostname/{DOMAIN}/url_list?limit=500
+
+# URLScan:
+https://urlscan.io/api/v1/search/?q=domain:{DOMAIN}&size=10000
+
+# VirusTotal:
+https://www.virustotal.com/vtapi/v2/domain/report?apikey={APIKEY}&domain={DOMAIN}
+
+# Common Crawl: https://commoncrawl.org/  (index query by domain)
+
+# Automated (preferred) — collect from all of the above at once, then extract UUIDs:
+#   waymore -i {DOMAIN} -mode U -oU urls.txt      # or: gau {DOMAIN} ; waybackurls {DOMAIN}
+#   grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' urls.txt | sort -u
+# (heavy collection -> run on the VPS; see ../../methodology/agent_tooling.md)
+
+# Also: GitHub code search, the Referer header, and "Sign in with" OAuth buttons (org UUID in URL).
+# UUID tips: v1 = time+node (predictable clock); fixed 00000000-.../11111111-... often admin/test;
+# leak one OLD id via Wayback and you can often brute the ones created just after it.

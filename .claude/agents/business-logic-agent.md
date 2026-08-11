@@ -1,5 +1,6 @@
 ---
 name: business-logic-agent
+model: sonnet
 description: Tests specific workflows/endpoints for Business Logic Flaws — application logic being used in a sequence or manner its designers didn't intend, without violating any technical control. The orchestrator gives this agent a concrete list of workflows/endpoints to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

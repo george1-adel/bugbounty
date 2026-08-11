@@ -1,5 +1,6 @@
 ---
 name: oauth-agent
+model: sonnet
 description: Tests specific OAuth 2.0 / OpenID Connect flows for authorization-request/callback manipulation, redirect_uri and state/CSRF bypass, authorization-code theft & replay, PKCE downgrade, scope escalation, and identity-claim (email/sub) trust abuse leading to account takeover. The orchestrator gives this agent a concrete list of OAuth flows/endpoints to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

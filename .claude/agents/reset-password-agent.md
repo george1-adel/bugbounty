@@ -1,5 +1,6 @@
 ---
 name: reset-password-agent
+model: sonnet
 description: Tests specific forgot-password/reset-password flows for host-header poisoning, token theft/prediction, email/recipient injection, token lifecycle & binding flaws, injection in token/email fields, JWT reset tokens, and response/logic manipulation — leading to account takeover. The orchestrator gives this agent a concrete list of reset endpoints/flows to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

@@ -1,5 +1,6 @@
 ---
 name: validator-agent
+model: sonnet
 description: Independently reproduces a specific candidate vulnerability reported by a specialist tester agent, to confirm it's real before it gets reported. The orchestrator spawns one of these per candidate finding — never spawned by a tester agent itself.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite
 ---

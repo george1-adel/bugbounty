@@ -1,5 +1,6 @@
 ---
 name: ssrf-agent
+model: sonnet
 description: Tests specific endpoints/parameters for Server-Side Request Forgery (SSRF) — a server being induced to make a request to a destination the attacker chose rather than the application. The orchestrator gives this agent a concrete list of endpoints/parameters to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

@@ -1,0 +1,22 @@
+# Parameter names worth hunting in JS/docs and fuzzing into requests (mass assignment, HPP, hidden
+# params). Source: George's notes + HackTricks. Extend from each target's JS bundles and API docs.
+reset_token
+email
+field
+username
+role
+admin
+isAdmin
+include
+id
+user
+user_id
+account
+is_admin
+verified
+permissions
+password
+token
+callback
+redirect
+url

@@ -1,5 +1,6 @@
 ---
 name: technology-agent
+model: sonnet
 description: Tests the target for weaknesses specific to a particular technology it's built on — a framework, web/app server, CMS, or notable library that recon fingerprinted. The orchestrator names the exact technology (and its knowledge folder) and the surface to test; this one agent is reused for whatever technology is in play, unlike the one-agent-per-class vuln testers.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill, mcp__caido
 ---

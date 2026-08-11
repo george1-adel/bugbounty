@@ -1,5 +1,6 @@
 ---
 name: file-upload-agent
+model: sonnet
 description: Tests specific upload endpoints for Insecure File Upload — an upload feature accepting or storing a file in a way that lets an attacker gain execution, spoof content, or affect other users. The orchestrator gives this agent a concrete list of upload endpoints to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---
@@ -28,7 +29,9 @@ lead rather than testing it unprompted.
    `.../scripts/` for anything curated there and use it directly via `Bash` instead of improvising
    from memory.
 3. Apply the methodology to each endpoint named in your task, using real tooling as
-   appropriate rather than hand-iterating one payload at a time.
+   appropriate rather than hand-iterating one payload at a time. **If the upload is a GraphQL
+   `Upload` scalar / multipart mutation (`uploadAvatar`, `createMediaItem`, `import*`), also `Read
+   knowledge-base/protocols/graphql/README.md`** for the multipart/variable-reuse mechanics.
 
 4. You also have the `agent-browser` skill available — use it for in-browser confirmation (real DOM/session behavior, UI-level access control, multi-step authenticated flows) when a plain HTTP request isn't enough to prove a finding.
 

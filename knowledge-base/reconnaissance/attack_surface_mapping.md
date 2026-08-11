@@ -75,7 +75,9 @@ run a broad template scanner across the whole thing (impractical at scale — th
   archived/forgotten endpoints via the **Wayback Machine** and `gau`/`waybackurls` (a 404 today
   was often a live path yesterday), **API** surfaces sitting behind a 403, virtual-host / access
   differences, and takeover-adjacent dangling responses. Include a deliberate slice of these in
-  every batch rather than discarding them.
+  every batch rather than discarding them. **Flag** hosts/paths that answer **403/401** as leads for
+  the access-control tester (`bfla-agent`) to attempt bypasses (`../methodology/403_401_bypass.md`) —
+  recon only maps and flags these, it never runs the bypasses itself (that's hunting, not mapping).
 
 ## Asset Discovery
 
@@ -119,8 +121,13 @@ this file; those live elsewhere (per-function param lists, the JS-analysis outpu
 list). `endpoints.md` is only the endpoints.
 
 Most companies have exactly one host carrying a full production application (a very large company
-might have two or three) — that host is where this inventory matters most. Build it by **unioning
-every discovery source, then deduplicating**:
+might have two or three, occasionally more) — that host is where this inventory matters most. A
+**main application** = a host with a real login and its own business logic, as opposed to
+marketing/static/edge hosts. **Identify and flag the main application(s) explicitly** and report
+them to the orchestrator: when there's more than one, the orchestrator works them **one at a time**
+with a user checkpoint between each (see `CLAUDE.md` → "Multiple main applications"), so it needs to
+know which origins those are. Build the inventory by **unioning every discovery source, then
+deduplicating**:
 
 1. **Crawler** — `katana` (and any other crawler you trust) over the *authenticated* app. This is
    the spine of the list. Use every crawling mode available, not one pass.
@@ -198,6 +205,22 @@ responses, then reason over the diff. Recon's job is to capture and hand over th
 **not** to run the replay itself (that's a vulnerability test, and it belongs to the specialists —
 see `../methodology/agent_tooling.md`).
 
+### API-specific recon
+
+When the target exposes an API (it almost always does), also apply the API recon in
+`../protocols/api/README.md`: the path/subdomain indicators (`/api`, `/v1`, `/swagger`,
+`openapi.json`, `api.`/`dev.`/`uat.` subdomains), reading Swagger/OpenAPI docs in full, `shodan`
+(CLI is keyed on this machine) for API hosts, Wayback for zombie/old-version APIs, and mining JS for
+endpoints+parameter names. Feed anything found into `endpoints.md`.
+
+### Google / OSINT dorking
+
+Handled by the dedicated **`dorks-agent`** (dispatched separately by the orchestrator), not by recon
+itself — it runs the curated dork categories **scoped to the target** to surface exposed files,
+leaked data, hidden endpoints, and panels, and folds URL hits back into `endpoints.md`. The full
+methodology and the WebSearch / Google-CSE mechanism live in `dorking/README.md`. GitHub dorking for
+secrets is separate — GitHub code search + `trufflehog` (see `../protocols/api/README.md`).
+
 ### JavaScript analysis (high-yield — a distinct source of endpoints, secrets, and request shapes)
 
 The JS bundles are a treasure map. Three things to pull from them:
@@ -230,13 +253,29 @@ The JS bundles are a treasure map. Three things to pull from them:
 Prefer manual reading for the high-value parts (endpoints, secrets); automate the sweep, but don't
 rely on automation alone — the manual pass is where the good finds are.
 
+**JS-mining toolchain (the agent-executable "JS Miner" equivalent — no Burp).** Gather every JS file
+with `subjs` (or `katana -jc`), then run **`jsluice`** — it extracts URLs, paths, **and** secrets
+from JS in one pass, the closest single tool to the JS Miner BApp. For deeper secret hunting add
+**`trufflehog`** (filesystem/URL modes, verified secrets) and **`nuclei -t http/exposures`**. Fold
+discovered endpoints into `endpoints.md`; route vetted secrets/leaks back to the orchestrator as
+candidates. These fetch/scan many files → run on the **VPS** (all installed there). Example:
+```bash
+subjs -i hosts.txt | anew jsfiles.txt              # collect JS URLs
+cat jsfiles.txt | while read u; do curl -s "$u" | jsluice urls -R "$u"; done | anew js_endpoints.txt
+cat jsfiles.txt | while read u; do curl -s "$u" | jsluice secrets; done | anew js_secrets.txt
+trufflehog filesystem ./downloaded_js/ --only-verified                     # or: trufflehog github ...
+```
+
 [Your own additions — crawling depth/bounds, API-spec discovery, parameter mining with `arjun`
 (see `../methodology/agent_tooling.md`).]
 
 ## Technology Fingerprinting
 
-Identify the stack — framework, web/app server, CMS, notable libraries — **and versions** where you
-can get them. This isn't just inventory: it's the trigger for **technology-based dispatch**. When a
+**Run this FIRST — it's the very first thing recon does on the target**, before auth bootstrap and
+mapping, because it feeds `technology-agent` dispatch early. Identify the stack — framework, web/app
+server, CMS, notable libraries — **and versions** where you can get them, using the tech-detection
+tools (`whatweb`, `webanalyze`/wappalyzer, `httpx -tech-detect`, favicon-hash, header/cookie/error
+signatures). This isn't just inventory: it's the trigger for **technology-based dispatch**. When a
 technology you fingerprint has a folder under `../technologies/<tech>/`, that's a concrete lead for
 the orchestrator to send `technology-agent` at it (see the Technologies category README). So report
 each identified technology as a named lead with its version and how you confirmed it — the version

@@ -1,5 +1,6 @@
 ---
 name: nosqli-agent
+model: sonnet
 description: Tests specific endpoints/parameters for NoSQL Injection — untrusted input reaching a NoSQL query/command in a way that changes its logic or structure. The orchestrator gives this agent a concrete list of endpoints/parameters to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

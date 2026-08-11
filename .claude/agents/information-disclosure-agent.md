@@ -1,5 +1,6 @@
 ---
 name: information-disclosure-agent
+model: sonnet
 description: Tests specific endpoints/resources for Information Disclosure — the application exposing data (internal, technical, or user) to a party that shouldn't have access to it. The orchestrator gives this agent a concrete list of endpoints/resources to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

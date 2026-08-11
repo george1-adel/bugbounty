@@ -1,0 +1,14 @@
+# Category: Cloud storage buckets (AWS S3 / GCS / Azure) discovery. Source: Blackbird/Intigriti S3 guide.
+# NOTE: unlike the other categories, these search the CLOUD provider's domain for the COMPANY name
+# ({COMPANY} = the target's name/aliases) — they find buckets *related to* the target, not buckets on
+# the target's own domain. Every hit is a CANDIDATE bucket: confirm it actually belongs to the
+# in-scope target before testing it (cloud_storage_misconfig class). Run via WebSearch / Google CSE.
+
+site:.s3.amazonaws.com "{COMPANY}"
+site:s3.amazonaws.com "{COMPANY}"
+site:.s3.amazonaws.com {COMPANY}
+inurl:s3.amazonaws.com {COMPANY}
+site:storage.googleapis.com "{COMPANY}"
+site:.blob.core.windows.net "{COMPANY}"
+# Also just browse the target's own domain for S3 references:
+site:{DOMAIN} "s3.amazonaws.com"

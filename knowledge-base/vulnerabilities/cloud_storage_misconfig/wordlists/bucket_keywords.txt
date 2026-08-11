@@ -1,0 +1,31 @@
+# Seed keywords for S3/GCS/Azure bucket-name brute-forcing (feed to S3enum / cloud_enum / LazyS3,
+# combined with the target's name/aliases). Heavy brute runs on the VPS. Extend per target.
+{company}
+{company}-prod
+{company}-dev
+{company}-staging
+{company}-test
+{company}-backup
+{company}-backups
+{company}-assets
+{company}-static
+{company}-media
+{company}-images
+{company}-uploads
+{company}-files
+{company}-data
+{company}-public
+{company}-private
+{company}-logs
+{company}-cdn
+{company}-web
+{company}-app
+{company}-api
+{company}-internal
+{company}-archive
+{company}-db
+{company}-dump
+{company}-config
+{company}-secrets
+{company}-terraform
+{company}-artifacts

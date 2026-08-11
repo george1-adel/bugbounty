@@ -1,0 +1,14 @@
+# Category: 3rd-party workspaces / invites (Slack, etc.) — unauthorized access & account-takeover.
+# Source: user tips. Find invite/signup/reset links for the target's workspaces. {COMPANY} = target
+# name/aliases. Run via WebSearch / Google CSE (also feed the URLs through OTX/VirusTotal/Wayback/waymore).
+site:join.slack.com "{COMPANY}"
+site:app.slack.com "{COMPANY}"
+inurl:slack.com/t/ "{COMPANY}"
+site:notion.so "{COMPANY}"
+site:atlassian.net "{COMPANY}"
+site:trello.com "{COMPANY}"
+# Enrich a found workspace host (e.g. join.slack.com) with archived URLs:
+#   https://web.archive.org/cdx/search/cdx?url=*.{COMPANY}-internal.slack.com&fl=original&collapse=urlkey
+#   https://otx.alienvault.com/api/v1/indicators/hostname/join.slack.com/url_list?limit=500
+# NOTE: an INVALID invite link often redirects to <company>.slack.com — enumerate that subdomain too.
+# Bugs: unauthorized workspace access (PII/info-disclosure), ATO via valid signup/reset employee links.

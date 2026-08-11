@@ -1,0 +1,11 @@
+# Angular Client-Side Template Injection (CSTI). Source: HackTricks Angular.
+# Applies when user input reaches a template expression (inline template concatenation, or {{}}
+# evaluating attacker-influenced expressions). Angular escapes < > ' " ` that look like template
+# syntax, so exploitation avoids those via JS string-constructor tricks.
+# Same payload works in SSR (Angular Universal) — same template language.
+#
+# constructor -> Object constructor -> String/Function constructor -> arbitrary code:
+{{constructor.constructor('alert(1)')()}}
+#
+# Test {{1+1}} -> renders 2 first, to confirm the expression is being evaluated at all.
+{{1+1}}

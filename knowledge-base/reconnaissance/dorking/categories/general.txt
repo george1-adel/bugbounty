@@ -1,0 +1,36 @@
+# Google dork templates for recon-agent. Replace {DOMAIN} with the in-scope target (e.g. example.com).
+# The agent runs each via the WebSearch tool (or the Google CSE JSON API if a key is set — see
+# attack_surface_mapping.md "Google / OSINT dorking"), harvests result URLs, and folds hits into
+# endpoints.md. Standard public dorks — extend with your own. Passive → runs locally (no VPS).
+
+## Subdomains / hosts
+site:*.{DOMAIN} -www
+site:{DOMAIN} -site:www.{DOMAIN}
+
+## API surface & docs
+site:{DOMAIN} inurl:api
+site:{DOMAIN} (inurl:swagger OR inurl:api-docs OR inurl:openapi OR ext:json openapi)
+site:{DOMAIN} inurl:graphql
+site:{DOMAIN} inurl:wp-json
+
+## Exposed files / secrets (high value)
+site:{DOMAIN} (filetype:env OR filetype:log OR filetype:sql OR filetype:bak OR filetype:conf OR filetype:config)
+site:{DOMAIN} (ext:xml OR ext:yml OR ext:yaml OR ext:ini) (password OR secret OR api_key OR token)
+site:{DOMAIN} filetype:txt (intext:password OR intext:api_key)
+intitle:"index.of" site:{DOMAIN}
+site:{DOMAIN} (ext:doc OR ext:pdf OR ext:xls OR ext:xlsx) (confidential OR internal)
+
+## Login / admin / panels
+site:{DOMAIN} (inurl:admin OR inurl:login OR inurl:portal OR inurl:dashboard)
+site:{DOMAIN} intitle:(login OR "sign in" OR admin)
+
+## Errors / debug / info leak
+site:{DOMAIN} (intext:"sql syntax near" OR intext:"stack trace" OR intext:"Warning: " OR intext:"Fatal error")
+site:{DOMAIN} inurl:(debug OR test OR staging OR dev)
+
+## Third-party leaks about the target (not on {DOMAIN})
+site:pastebin.com {DOMAIN}
+site:trello.com {DOMAIN}
+site:s3.amazonaws.com {DOMAIN}
+site:gitlab.com {DOMAIN}
+# GitHub secrets/dorking is separate — use GitHub code search + trufflehog (see api/README.md).

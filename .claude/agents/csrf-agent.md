@@ -1,5 +1,6 @@
 ---
 name: csrf-agent
+model: sonnet
 description: Tests specific state-changing endpoints/forms for Cross-Site Request Forgery (CSRF) — a state-changing request being accepted from a context the user didn't knowingly authorize, i.e. forged by another origin. The orchestrator gives this agent a concrete list of state-changing endpoints/forms to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

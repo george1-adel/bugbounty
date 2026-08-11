@@ -26,6 +26,45 @@ Sessions for "attacker" and "victim" come from `state/session.md` (and, for mult
 the multiple accounts captured there — e.g. Gmail `+attacker` / `+victim` addresses). Read them
 from there; never hardcode cookies in a script that gets committed.
 
+## Where things run — high-volume operations go to the VPS, never the local link
+
+**Hard rule: any operation that sends many requests runs on the VPS, not locally.** The local
+internet connection is metered/limited, so high-volume outbound traffic must leave the VPS's link
+instead. This applies to **all** agents.
+
+**Runs on the VPS (offload it):**
+- **Fuzzing** — `ffuf`, `feroxbuster`, parameter mining at scale (`arjun`), content discovery.
+- **Brute-force / mass DNS** — subdomain brute (`shuffledns`), mass resolve (`puredns`/`dnsx`), any
+  wordlist-driven guessing.
+- **Mass probing / scanning** — `httpx`/`nuclei` over large host lists, `masscan`/`nmap`.
+- **OOB listeners** — `interactsh-client` / Collaborator-style servers (they need the VPS's public
+  IP for callbacks anyway — this is both the metering fix and the correct home for them).
+- **Anything that fires hundreds-plus requests** (e.g. race windows, large `caido_batch_send`).
+
+**Can stay local (low volume):** a handful of `curl`/Repeater-style requests, reading a page,
+diffing a few requests, editing files, analysis. Rule of thumb: **more than a few dozen requests,
+or a wordlist involved → VPS.**
+
+**How** (connection details in `state/vps.md`, gitignored — read it for the exact key/host). The
+toolchain is installed in `~/go/bin` on the VPS, which is **not** on the default non-interactive SSH
+PATH — so **always prepend it** (and prepend it *first*, so `httpx` resolves to ProjectDiscovery's,
+not the Python `httpx` shadow in `~/.local/bin`):
+```bash
+KEY=/home/george/Downloads/bugbounty.pem; VPS=ubuntu@13.60.179.191
+R='export PATH=$HOME/go/bin:$PATH'                                          # go/bin FIRST
+ssh -i "$KEY" "$VPS" "$R; ffuf -w wl.txt -u https://target/FUZZ -o out.json"  # run heavy work there
+scp -i "$KEY" "$VPS":~/out.json ./                                          # pull results back to analyze
+```
+Installed there: `subfinder httpx dnsx puredns shuffledns massdns ffuf nuclei katana gau gotator
+amass assetfinder findomain gospider unfurl anew cero waybackurls hakrawler qsreplace gf` (+ gf
+patterns in `~/.gf`), the XSS reflection pipeline `Gxss kxss dalfox`, the JS-mining stack `jsluice subjs trufflehog` (the
+JS-Miner equivalent), `byp4xx` (403/401 bypasser) + `~/tools-bypass403/bypass-403.sh`, `sqlmap` (+ `~/Atlas` tamper
+suggester) for SQLi, the GraphQL kit `clairvoyance` + `~/graphw00f` + `~/graphql-cop` + `~/GraphQLmap`,
+and `arjun uro` via pip. Run the tool
+on the VPS, write its output to a file there, pull the file back, and reason over it locally. If the
+VPS is unreachable, that's a **blocker** to report to the orchestrator (same as a CAPTCHA) — don't
+silently fall back to hammering the local link.
+
 ## Autorize → `scripts/autorize.py` (you operate it — no human sets the rules)
 
 **What Autorize does:** you browse as the victim; it silently replays each request with the
@@ -150,11 +189,65 @@ For real entropy estimation, compute Shannon entropy / char-set size over the sa
 CSPRNG token is not brute-forceable; a short/sequential/timestamped one is — corroborate a
 "weak" verdict with an actual decode/pattern, never entropy alone.
 
+## Burp active scan "reflected input" (whole-target reflection hunt) → Gxss/kxss, then MANUAL
+
+**What the researcher actually did:** he ran Burp's active scan with **every issue check turned OFF
+except "input reflected/stored in the response" + "suspicious input transformation"** — i.e. he used
+the scanner **only as a reflection finder** across all in-scope requests, then did **all** the XSS
+work **by hand**. He did **not** run an automated XSS/payload scanner. Reproduce *that*: automate the
+**reflection detection** only; keep the actual testing manual.
+
+**Agent equivalent — reflection DETECTION as a CLI pipeline (VPS, low-and-slow), then manual:**
+
+```bash
+# 1) collect every param-bearing URL for the target (endpoints.md + archives + a crawl)
+cat state/attack-surface/endpoints.md state/recon/*.txt 2>/dev/null | grep -Eo 'https?://[^ ]+' \
+  | anew urls.txt
+gau "$TARGET" --subs | anew urls.txt ; waybackurls "$TARGET" | anew urls.txt
+katana -u "https://$TARGET" -jc -silent | anew urls.txt
+
+# 2) normalize/dedupe (collapse near-duplicate param sets), keep XSS-candidate URLs
+cat urls.txt | uro | gf xss | anew xss_candidates.txt
+
+# 3) REFLECTION DETECTION = the Burp "input reflected" scan. Gxss marks which params reflect a
+#    marker; kxss reports which special chars come back UNENCODED per param.
+cat xss_candidates.txt | Gxss -c 20 | tee gxss_hits.txt
+cat xss_candidates.txt | kxss | tee kxss_hits.txt      # e.g. "URL: ...  Unfiltered: [ \" < > ]"
+```
+
+- **`Gxss`/`kxss` = the reflection finder** — the automated version of the researcher's canary
+  (`arson`) + auto-scroll. The kxss "unfiltered chars" list is your first read on whether the context
+  is breakable. **This is the whole of the automation.**
+- **Everything after is MANUAL** (that's the methodology, see `../vulnerabilities/xss/README.md`):
+  canary each reflection, read its **context + Content-Type**, **characterize the WAF** (catch/bypass
+  columns), **break out** per context, and assess **weaponization** against the compensating controls.
+- **Hidden params** the URL set missed → `arjun` first (below), then push its finds through step 3.
+- **Rate discipline:** these fire many requests → **VPS**, low-and-slow (`-c`/delay = the "resource
+  pool" equivalent).
+
+**Do NOT lean on a full auto XSS scanner.** `dalfox` is installed on the VPS, but it is **not** this
+methodology — the researcher deliberately avoided auto XSS scanners because public unauth surface is
+"already fuzzed to death" by them, and the real bugs need manual understanding of context +
+compensating controls. Use `dalfox` at most as a quick optional triage; treat any hit as an
+unverified lead to reproduce **by hand**, never as the finding.
+
+**Caido variant (proxy-driven, when Caido is wired):** `caido_list_requests` → replay each with a
+canary via `caido_batch_send` → `caido_diff_responses` to find where it reflects. Same
+reflection-detection idea through MCP; the rest stays manual.
+
 ## Param Miner (hidden parameters) → arjun
 
 `arjun -u <url> -m POST` finds parameters the endpoint silently honors — the same hidden-param
 surface Param Miner finds. Directly relevant to the transcript's "add extra GraphQL arguments /
 mass-assignment fields" technique.
+
+## 403 Bypasser (Burp ext) → byp4xx
+
+Hit a `403/401` on a host or path? The agent-executable replacement for Burp's "403 Bypasser" is
+**`byp4xx`** (on the VPS) — it sweeps verb/method fuzzing, bypass/IP-spoof headers, and path mutations
+in one run: `byp4xx https://target/admin/console`. Full technique list (headers, path tricks, API
+version downgrades, param pollution, protocol, brute) in `403_401_bypass.md`. A real bypass is a
+broken-access-control finding *and* unlocks surface for other specialists.
 
 ## Collaborator (OOB) → interactsh
 

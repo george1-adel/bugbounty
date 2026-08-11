@@ -1,0 +1,21 @@
+# Bypass introspection defenses / reconstruct schema when it's blocked. Source: HackTricks.
+
+## Regex-filter bypass — whitespace/newline/comma after __schema (filters often key on "__schema")
+{"query":"query{__schema\n{queryType{name}}}"}
+
+## Try other transports (block may only cover JSON POST)
+# GET:            /graphql?query={__typename}
+# form-urlencoded POST:  Content-Type: application/x-www-form-urlencoded
+#                        query=%7B__typename%7D
+
+## WebSocket (dodge a WAF; leak schema over ws)
+# ws = new WebSocket("wss://target/graphql","graphql-ws")
+# send {type:"GQL.START",id:"1",payload:{query:"{__schema{types{name}}}"}}
+
+## JS preloaded operations (DevTools -> Sources -> Search all files)
+file:* query
+file:* mutation
+
+## Reconstruct from errors (tools) — run on the VPS
+# clairvoyance -o schema.json https://target/graphql -w wordlist.txt
+# InQL error-based bruteforcer; graphw00f for engine fingerprint

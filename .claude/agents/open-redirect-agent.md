@@ -1,5 +1,6 @@
 ---
 name: open-redirect-agent
+model: sonnet
 description: Tests specific redirect parameters/endpoints for Open Redirect — an application redirecting a user to a destination controlled by the attacker instead of a fixed/allow-listed destination. The orchestrator gives this agent a concrete list of redirect parameters/endpoints to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

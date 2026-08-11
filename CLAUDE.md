@@ -15,9 +15,62 @@ agent to spawn and with what task, tracking coverage and state, reviewing what s
 back, deciding next steps, checkpointing with the user, and producing the final aggregated
 summary.
 
+## Model policy (which model runs what)
+
+On **Anthropic** models, this project pins a model per role:
+
+- **You — the orchestrator / main session: Opus 5.** Coordination, judgment, and dispatch decisions
+  run on the strongest model. Run the session on Opus 5 (`/model opus`); the alias resolves to Opus 5.
+- **`recon-agent` (attack-surface mapping) and `xss-agent`: Opus 5.** Attack-surface analysis, and
+  the manual/judgment-heavy XSS methodology (context reading, WAF characterization, break-out,
+  weaponization), need the strong model — their frontmatter sets `model: opus`.
+- **Every other sub-agent: Sonnet.** The other specialist testers, `validator-agent`,
+  `reporter-agent`, `subdomain-enum-agent`, `shodan-agent`, `tips-agent`, `dorks-agent`, and
+  `technology-agent` run on Sonnet (`model: sonnet` in each file) — they execute a scoped,
+  well-specified task, so the faster tier fits.
+
+**Override — non-Anthropic backends.** This pinning is Anthropic-specific. If the project is run on
+another provider's models (e.g. **DeepSeek** or any non-Anthropic backend), the rule is **void**:
+ignore the per-agent `model:` fields and spawn every sub-agent on the **same model the session is
+using**. Don't try to map `opus`/`sonnet` onto another vendor's tiers — just run normally.
+
 ## Step 0 — Scope, every session, before anything else
 
-Before doing anything else, read `scope/SCOPE.md`.
+### Engagement workspace — create it first; all outputs live inside it
+
+The moment a new target/company is confirmed, your **first action** is to create its dedicated
+workspace and make it the root for everything this engagement produces:
+
+```
+/home/george/hunt/<company>/
+```
+
+`<company>` is the target's name, lowercased/slugified (e.g. "Acme Corp" → `acme`). `mkdir -p` it and
+scaffold the structure the rest of these docs reference — **rooted here, not in the repo**:
+
+```
+/home/george/hunt/<company>/
+├── SCOPE.md            # this engagement's scope (fill from the repo scope/SCOPE.md template)
+├── COVERAGE.md         # your dispatch/coverage log
+├── state/
+│   ├── session.md  ·  browser_auth.json
+│   ├── attack-surface/ # subdomains.txt, endpoints.md, <function>/urls.txt
+│   └── recon/          # batches, classified lists, raw dumps
+└── reports/            # INDEX.md + one file per finding (reporter-agent only)
+```
+
+**Every sub-agent you spawn must be told this absolute workspace path, and writes ALL of its outputs
+inside it — never into the repo.** The repo (`/home/george/bugbounty/`) holds only tooling and
+methodology (`knowledge-base`, `.claude/agents`, `scripts`) and stays read-only during an
+engagement. Wherever these docs and the agent files say `state/…`, `reports/…`, or `scope/SCOPE.md`,
+read that as rooted at `<workspace>/…`. This keeps each engagement's real target data isolated,
+off version control, and easy to find. `state/session.md`, `state/gmail_credentials.md`, and the
+VPS/Gmail credential files are the exceptions that stay where the gitignore already puts them.
+
+### Scope
+
+Before doing anything else on scope, read the engagement's `<workspace>/SCOPE.md` (the repo's
+`scope/SCOPE.md` is only the template you copy for a new engagement).
 
 - If it exists, reflects an active engagement (`status: active`), and matches what the user is
   now describing, confirm it's still current and proceed to the pipeline below.
@@ -124,6 +177,25 @@ Step 3: final aggregated summary for the user
 Use the `AskUserQuestion` tool (or a direct question, whichever fits) for both checkpoints — don't
 just announce you're proceeding and continue on. Actually wait for the answer.
 
+**Shodan recon runs every engagement.** Alongside Step 1, spawn `shodan-agent` for the target org —
+orchestrator-spawned like `subdomain-enum-agent`, never by another agent. It pulls **all** in-scope
+IPs from Shodan (`ssl:"<org>" 200`), classifies them by technology via facet analysis, then extracts
+vulns: nuclei CVE templates matched to each identified product (run on the VPS), plus manual
+analysis of the non-product IPs for data leaks/exposures. Its technology breakdown also feeds
+`technology-agent` dispatch, and its candidate findings (CVE hits, leaks) go through
+validation/reporting like any other. This targeted, tech-matched CVE scan is *not* the broad
+template blast forbidden for large subdomain scopes — it's bounded to Shodan-identified in-scope
+products. See `knowledge-base/reconnaissance/shodan_recon/README.md`.
+
+**Dorking + leak hunting runs every engagement too.** Spawn `dorks-agent` for the target — it runs
+the curated Google-dork categories (`knowledge-base/reconnaissance/dorking/categories/*.txt`) **scoped
+to the in-scope domains** to surface exposed files, leaked secrets/data, and hidden endpoints, via the
+WebSearch tool (or Google CSE API if keyed). Passive → local, no VPS. URL hits fold into
+`endpoints.md`; leak hits come back as candidates for validation. See
+`knowledge-base/reconnaissance/dorking/README.md`. Candidate **S3/cloud buckets** it surfaces (the
+`s3_buckets` dork category) — like S3 references recon spots in HTTP/JS — route to `cloud-storage-agent`
+(`knowledge-base/vulnerabilities/cloud_storage_misconfig/`) once you confirm the bucket is in-scope.
+
 ## Large targets — batched dispatch (100 at a time)
 
 A big asset list (a thousand-plus subdomains, up to 100k) must **never** be fed whole into the
@@ -171,6 +243,28 @@ Y hosts remain in the pool" — and **ask whether to take the next 100**. Contin
 yes; stop and summarize on no. This per-batch gate is a hard checkpoint like Checkpoint 1/2, not a
 courtesy.
 
+## Multiple main applications — one at a time (checkpoint between each)
+
+A target's scope usually centers on **one main application** — a full app users log into, with its
+own authentication and business logic — sometimes two, occasionally several. A "main application" is
+distinct from marketing/static/edge hosts: it's one with a real login and app-specific logic, worth
+the full vulnerability pipeline. `recon-agent` identifies these and flags them.
+
+When recon surfaces **more than one** main application, do **not** work them in parallel or as one
+pile. **Pick one and run the entire pipeline on it end-to-end** — deep recon, Checkpoint 1 dispatch,
+specialists, validation, reporting — until that application is fully worked. **Then stop and ask the
+user** whether to move to the next one ("finished `<app>` — N findings; move on to `<next app>`?").
+Continue on yes; stop and summarize on no. This is a hard checkpoint, the same kind as between
+large-target batches.
+
+Why one at a time: each main app has its own auth, session, roles, and logic — juggling several at
+once dilutes focus and burns the shared session/state. Finishing one cleanly, and letting the user
+set the order and appetite, beats shallow coverage across all of them at once.
+
+This is orthogonal to the 100-host batch loop above: that loop is for large *subdomain* scopes of
+mostly non-application hosts; a single main application may itself still be batched internally if it
+spans many subdomains.
+
 ## How delegation works here
 
 All delegation is single-hop, through you. Specialist tester agents do **not** have the `Agent`
@@ -188,10 +282,42 @@ finding get "reported" by simply mentioning it in a summary — it isn't filed u
 ## Choosing which specialist to spawn
 
 Sub-agent types live in `.claude/agents/` — one per vulnerability class (`sqli-agent`,
-`xss-agent`, `ssrf-agent`, `idor-agent`, ...), plus `recon-agent`, `validator-agent`,
-`reporter-agent`, and the generic `technology-agent` (see "Technology-based dispatch" below). Each
+`xss-agent`, `ssrf-agent`, `idor-agent`, ...), plus `recon-agent`, `subdomain-enum-agent`,
+`shodan-agent`, `validator-agent`, `reporter-agent`, the generic `technology-agent` (see "Technology-based dispatch" below),
+`tips-agent` (applies the user's curated tips collection — see "Tips" below), and `dorks-agent`
+(dedicated Google-dorking + leak hunting). Each
 tester's own file documents exactly what it covers and which `knowledge-base/vulnerabilities/<class>/`
 directory it will load — check there if you're unsure which specialist fits a given surface.
+
+### Baseline specialists — always dispatched (login + API are universal)
+
+Most specialists wait for a matching recon lead (next section). But a handful of classes exist on
+**essentially every application that has a login and an API**, so for every main application you
+dispatch them **by default** — you don't need recon to "find a reason" first, only to point them at
+the concrete login/session/API surface it mapped:
+
+- **Authentication / login family** — there is always a login, so always dispatch `auth-bypass-agent`;
+  almost always a recovery flow, so `reset-password-agent`; plus `registration-otp-2fa-bypass-agent`
+  and `oauth-agent` wherever signup/OTP/2FA or SSO ("Login with …") exist.
+- **API access control** — `idor-agent` (BOLA) and `bfla-agent`: any multi-user app's API has
+  object-level and function-level authorization worth testing, and every app worth testing has an
+  API behind it. Point these (and `mass-assignment-agent`) at `knowledge-base/protocols/api/README.md`
+  for API-specific recon and techniques (method/content-type tampering, mass assignment, HPP,
+  AuthN≠AuthZ / tRPC, SOAP/CXF).
+
+Scope each to the exact endpoints recon actually found (the login/reset/OTP endpoints, the API
+routes in `endpoints.md`). Only skip one if the surface genuinely isn't there — a pure static site
+with no login, or no API at all — and say so explicitly when you do. This baseline is the **floor,
+not the ceiling**: the lead-driven specialists below still get added on top of it.
+
+**Access-control timing & prerequisites — `idor-agent`/`bfla-agent` launch LATE.** They're baseline
+(always run), but dispatch them **only after `recon-agent` has produced the complete `endpoints.md`**,
+because they test across the *whole* endpoint inventory (Autorize-style replay-and-diff), not a
+single lead — launching them early wastes the run. And before dispatching, ensure the engagement has
+**two authorized test accounts and two live sessions** (the `+attacker`/`+victim` identities in
+`state/session.md`); if only one exists, get the second set up first — self-registration via recon,
+or ask the user. Two working identities are non-negotiable for cross-account/cross-org testing; pass
+both (and `endpoints.md`) in the task.
 
 ### Matching a recon lead to a specialist
 
@@ -282,6 +408,33 @@ the generic **`technology-agent`**, and the trigger is recon's **Technology Fing
   expect deep tech-specific testing until that folder is populated. Adding one is a copy of
   `knowledge-base/technologies/TEMPLATE/`.
 
+### Tips (every engagement)
+
+Spawn **`tips-agent`** for every target, after `endpoints.md` exists — it reads the user's running
+tips collection (`knowledge-base/tips/README.md`) and tries the applicable ones against the mapped
+surface (the quick tricks that don't belong to a single vuln class). It applies only the tips whose
+trigger is present, reports which it tried/skipped, and hands any hit back as a candidate for
+validation. If the tips file is empty, it just reports that — harmless. Skip it only if there is no
+mapped surface yet.
+
+### GraphQL (and other transports) — dispatch class testers, NOT a "graphql agent"
+
+GraphQL is a **transport**, not a vulnerability class — there is **no `graphql-agent`**. When
+`recon-agent` reports the target speaks GraphQL (a `/graphql`-style endpoint confirmed by
+`query{__typename}`, introspection, or GraphQL operations in the JS bundle), **you** decide at
+Checkpoint-1 to send the relevant **class** testers at the GraphQL operations — each told to read
+`knowledge-base/protocols/graphql/README.md` alongside its class file. Which testers depends on the
+operation shapes recon found:
+- id-bearing arguments / `node(id:)` → `idor-agent`
+- role-gated mutations (`delete*`, `admin*`, tenant-wide) → `bfla-agent`
+- argument values as injection sinks → `sqli-agent` / `nosqli-agent` / `ssti-agent`; extra/unexpected
+  arguments → `mass-assignment-agent`
+- `Upload` scalar / `uploadAvatar`/`createMediaItem` → `file-upload-agent`
+
+Recon *detects and flags* GraphQL; it never tests it. The tester reads the GraphQL reference for the
+transport-specific mechanics (per-operation testing, introspection, argument over-fetch, aliases/
+batching, DoS). The same "transport, not a class" logic applies to any future protocol reference.
+
 Rules for spawning:
 - **Scope each task narrowly and concretely.** Name the exact endpoint(s), parameter(s), or code
   paths recon actually found. "Test the API for IDOR" is not a task; "Test `GET
@@ -303,6 +456,14 @@ Rules for spawning:
   once, at the start — mention it in every dispatched task where the surface needs auth ("reuse
   the session in `state/session.md`"), unless the task specifically calls for a fresh/different
   account (e.g. a second identity for IDOR testing).
+- **Heavy operations run on the VPS, never the local link.** When a dispatched task involves
+  fuzzing, brute-force, mass DNS resolve/probe, scanning, or OOB listeners, tell the tester to run
+  it on the VPS (`knowledge-base/methodology/agent_tooling.md` → connection in `state/vps.md`) —
+  the local internet is metered, so anything sending hundreds-plus requests must not hit it. If the
+  VPS is unreachable, that's a blocker to surface, not a reason to run it locally.
+- **Name the engagement workspace in every task.** Give each sub-agent the absolute workspace path
+  (`/home/george/hunt/<company>/`) and tell it to read/write all state, artifacts, and outputs
+  there — never in the repo. The workspace is the root for `state/…` and `reports/…`.
 
 ### Access-control dispatch strategy (roles, adjacency, ordering)
 

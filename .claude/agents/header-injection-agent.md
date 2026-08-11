@@ -1,5 +1,6 @@
 ---
 name: header-injection-agent
+model: sonnet
 description: Tests specific endpoints/parameters that influence headers for Header Injection (CRLF/Host header) — user-controlled input reaching an HTTP header (or being interpreted as one) in a way that lets an attacker inject additional headers or responses. The orchestrator gives this agent a concrete list of endpoints/parameters that influence headers to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

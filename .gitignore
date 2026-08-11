@@ -17,3 +17,26 @@ state/gmail_credentials.md
 # standing across engagements. Never commit.
 state/github_tokens.env
 results/
+
+# VPS connection details (IP + SSH key path) for offloading high-volume operations. Standing
+# infra, semi-sensitive — never commit. The .pem key lives outside the repo (~/Downloads).
+state/vps.md
+*.pem
+
+# Google Custom Search API key + CX for dorking (optional upgrade over the WebSearch tool). Standing
+# credential — never commit.
+state/google_cse.md
+
+# Per-engagement recon artifacts (real target subdomains/endpoints/paths). Working state only —
+# never version-controlled. (state/COVERAGE.md is intentionally tracked as cross-session memory.)
+state/attack-surface/
+state/recon/
+
+# Raw source drops staged at repo root for building a knowledge skill (e.g. Angular-test.txt,
+# next-js-test.txt, subdomain-test.md). We translate these into the skill and do NOT store the raw
+# source in the repo.
+/*-test.txt
+/*-test.md
+/*-testing.txt
+/*-testing.md
+/403-401Bypasses.txt

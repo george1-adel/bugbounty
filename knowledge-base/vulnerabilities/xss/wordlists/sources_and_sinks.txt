@@ -1,0 +1,51 @@
+# XSS sources (where attacker input enters) and sinks (DOM APIs that execute JS / write the DOM).
+# For DOM-based XSS: grep custom JS for a SOURCE flowing into a SINK. Source: arson XSS methodology
+# (+ standard DOM-XSS sink set). Heavy fuzzing of param sources runs on the VPS.
+
+## ---- SOURCES (server-reflected) ----
+# path, GET params, POST params, cookies, and headers:
+User-Agent
+Referer
+X-Forwarded-For
+# common injectable param names seen in the wild:
+returnUrl
+redirect_uri
+callback
+keyword
+q
+search
+path
+code_challenge
+code_challenge_method
+next
+url
+
+## ---- SOURCES (client-side / DOM) ----
+window.location.search        # all query params
+window.location.hash          # fragment after #  (never sent to server)
+window.location.href
+document.location
+document.referrer
+document.cookie
+window.name
+postMessage / message event data
+
+## ---- SINKS (execute JS) ----
+eval(
+Function(
+setTimeout(
+setInterval(
+location = / location.href =
+element.src =                 # <script src>, iframe src
+javascript: URIs
+
+## ---- SINKS (write / manipulate the DOM) ----
+innerHTML
+outerHTML
+insertAdjacentHTML
+document.write(
+document.writeln(
+element.setAttribute(         # href / action / on* handlers
+anchor.href =
+form.action =
+# jQuery: .html(  .append(  .after(  .before(  $()  .parseHTML(
