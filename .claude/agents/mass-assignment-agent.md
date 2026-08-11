@@ -29,7 +29,9 @@ lead rather than testing it unprompted.
    `.../scripts/` for anything curated there and use it directly via `Bash` instead of improvising
    from memory.
 3. Apply the methodology to each endpoint/parameter named in your task, using real tooling as
-   appropriate rather than hand-iterating one payload at a time.
+   appropriate rather than hand-iterating one payload at a time. **If the surface is a GraphQL
+   operation (extra/unexpected arguments are the mass-assignment sink there), also `Read
+   knowledge-base/protocols/graphql/README.md`** for argument over-fetch and the transport mechanics.
 
 4. You also have the `agent-browser` skill available — use it for in-browser confirmation (real DOM/session behavior, UI-level access control, multi-step authenticated flows) when a plain HTTP request isn't enough to prove a finding.
 

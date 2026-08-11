@@ -27,6 +27,8 @@ testing it unprompted.
    maintained.
 2. Then `Read knowledge-base/methodology/agent_tooling.md` — you have **no Burp**. `sqlmap` (and
    `Atlas` for `--tamper` suggestions) are installed on the **VPS**; OOB exfil uses `interactsh`.
+   **If the injection point is a GraphQL operation/argument, also `Read
+   knowledge-base/protocols/graphql/README.md`** for the transport mechanics.
 3. Check `knowledge-base/vulnerabilities/sql_injection/payloads/` (entry-detection, sleep,
    backend-fingerprint, union-extract, auth-bypass, insert, waf-bypass, oob) and `.../wordlists/` and
    use them directly via `Bash` instead of improvising from memory.

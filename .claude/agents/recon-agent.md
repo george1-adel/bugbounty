@@ -162,6 +162,10 @@ Your final output is the only thing the orchestrator sees — make it a usable m
   per function, who's allowed — plus the owner-vs-invited-admin differences on security/settings
   actions. The orchestrator needs this to dispatch `bfla-agent`/`idor-agent` by adjacent role
   pairs and cross-org (see `knowledge-base/reconnaissance/attack_surface_mapping.md`).
+- **GraphQL (if present)**: flag it as a lead — the endpoint (a `/graphql`-style path confirmed by
+  `query{__typename}`) and the operations you saw (from traffic, the JS bundle, or introspection). It's
+  a *transport*, so the orchestrator dispatches class testers (idor/bfla/injection/mass-assignment/
+  file-upload) against its operations; you just detect and report it, never test it.
 - **JS-derived findings**: endpoints extracted from JS not seen in the crawl (with any special
   request-shape/`Content-Type` they need), and any candidate secrets/leaks found in the bundles
   (vetted, in-scope) — see the JavaScript-analysis section of the methodology file.

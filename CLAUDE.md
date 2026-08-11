@@ -417,6 +417,24 @@ trigger is present, reports which it tried/skipped, and hands any hit back as a 
 validation. If the tips file is empty, it just reports that — harmless. Skip it only if there is no
 mapped surface yet.
 
+### GraphQL (and other transports) — dispatch class testers, NOT a "graphql agent"
+
+GraphQL is a **transport**, not a vulnerability class — there is **no `graphql-agent`**. When
+`recon-agent` reports the target speaks GraphQL (a `/graphql`-style endpoint confirmed by
+`query{__typename}`, introspection, or GraphQL operations in the JS bundle), **you** decide at
+Checkpoint-1 to send the relevant **class** testers at the GraphQL operations — each told to read
+`knowledge-base/protocols/graphql/README.md` alongside its class file. Which testers depends on the
+operation shapes recon found:
+- id-bearing arguments / `node(id:)` → `idor-agent`
+- role-gated mutations (`delete*`, `admin*`, tenant-wide) → `bfla-agent`
+- argument values as injection sinks → `sqli-agent` / `nosqli-agent` / `ssti-agent`; extra/unexpected
+  arguments → `mass-assignment-agent`
+- `Upload` scalar / `uploadAvatar`/`createMediaItem` → `file-upload-agent`
+
+Recon *detects and flags* GraphQL; it never tests it. The tester reads the GraphQL reference for the
+transport-specific mechanics (per-operation testing, introspection, argument over-fetch, aliases/
+batching, DoS). The same "transport, not a class" logic applies to any future protocol reference.
+
 Rules for spawning:
 - **Scope each task narrowly and concretely.** Name the exact endpoint(s), parameter(s), or code
   paths recon actually found. "Test the API for IDOR" is not a task; "Test `GET
