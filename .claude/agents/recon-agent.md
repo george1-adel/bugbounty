@@ -46,7 +46,9 @@ thing you run is technology-detection tooling (`whatweb`, `webanalyze`/wappalyze
 `httpx -tech-detect`, favicon-hash, header/cookie/error-page signatures) to identify the
 framework / web-app server / CMS / notable libraries **and versions**. Surface these immediately and
 prominently: any technology that has a `knowledge-base/technologies/<tech>/` folder is a direct
-dispatch trigger for `technology-agent`. You can't spawn it (single-hop — the orchestrator does), so
+dispatch trigger for `technology-agent`. **`ls knowledge-base/technologies/` is the authoritative
+list** (currently: `angular`, `apache`, `nextjs`, `nginx`, `wordpress`) — check it rather than
+relying on memory, since folders get added. You can't spawn it (single-hop — the orchestrator does), so
 your job is to hand the identified technology + version back clearly and early so `technology-agent`
 gets pointed at it right away. Then continue with auth bootstrap and mapping below.
 
@@ -153,7 +155,9 @@ Your final output is the only thing the orchestrator sees — make it a usable m
   each (`CLAUDE.md` → "Multiple main applications"), so it needs this call from you.
 - **Technology stack**: frameworks, libraries+versions, CMS, web/app server, cloud provider
   signals. **Flag each technology that has a `knowledge-base/technologies/<tech>/` folder as an
-  explicit dispatch lead** for `technology-agent` (with the version and how you confirmed it) — this
+  explicit dispatch lead** for `technology-agent` (with the version and how you confirmed it) — check
+  `ls knowledge-base/technologies/` for the authoritative set (currently `angular`, `apache`,
+  `nextjs`, `nginx`, `wordpress`); a fingerprinted tech with *no* folder is still worth surfacing. This
   is the trigger for technology-based testing, see the Technology Fingerprinting section of
   `knowledge-base/reconnaissance/attack_surface_mapping.md`.
 - **Auth flows**: how login/session/API-key auth works, where tokens live, any multi-tenancy or

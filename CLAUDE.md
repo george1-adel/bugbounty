@@ -237,7 +237,8 @@ corporate scope ~70–80% of subdomains are CDN edges / generic cloud endpoints 
 DNS, not distinct apps. That bulk is set aside so batches come from the *real application surface*,
 with two safeguards recon applies: it keeps distinct app origins even when cloud-hosted (it only
 collapses redundant infra), and it sweeps the cloud bucket for `subdomain_takeover` (dangling
-CNAMEs) *before* setting it aside — routing any takeover candidates to you as leads. Recon returns
+CNAMEs) *before* setting it aside — routing any takeover candidates to you as leads (dispatch
+`subdomain-takeover-agent` to confirm and claim them). Recon returns
 you the **counts and the classified files**, not the raw thousands.
 
 **2. You hold the master pool. Nobody else does.** The full classified pool and the running
@@ -425,7 +426,8 @@ the generic **`technology-agent`**, and the trigger is recon's **Technology Fing
 - **When recon reports a technology (framework, web/app server, CMS, notable library, with version)
   that has a folder under `knowledge-base/technologies/`**, dispatch `technology-agent` — pointing
   it at that exact folder and the surface to test. Recon *detecting the technology* is the "Attack
-  Surface" trigger here.
+  Surface" trigger here. Current folders (authoritative list is `ls knowledge-base/technologies/`, it
+  grows): `angular`, `apache`, `nextjs`, `nginx`, `wordpress`.
 - **`technology-agent` is generic and reused**, unlike the one-agent-per-class vuln testers: the
   same agent tests whatever technology you name, because which technologies appear is
   target-dependent. Always name both the technology **and** its `knowledge-base/technologies/<tech>/`
