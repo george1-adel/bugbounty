@@ -190,7 +190,9 @@ the curated Google-dork categories (`knowledge-base/reconnaissance/dorking/categ
 to the in-scope domains** to surface exposed files, leaked secrets/data, and hidden endpoints, via the
 WebSearch tool (or Google CSE API if keyed). Passive → local, no VPS. URL hits fold into
 `endpoints.md`; leak hits come back as candidates for validation. See
-`knowledge-base/reconnaissance/dorking/README.md`.
+`knowledge-base/reconnaissance/dorking/README.md`. Candidate **S3/cloud buckets** it surfaces (the
+`s3_buckets` dork category) — like S3 references recon spots in HTTP/JS — route to `cloud-storage-agent`
+(`knowledge-base/vulnerabilities/cloud_storage_misconfig/`) once you confirm the bucket is in-scope.
 
 ## Large targets — batched dispatch (100 at a time)
 
