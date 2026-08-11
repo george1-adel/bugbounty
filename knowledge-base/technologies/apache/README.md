@@ -11,6 +11,14 @@ modules** ("Confusion Attacks") turns benign config into file read / source disc
 **Version is everything here** — almost every primitive below is gated to a 2.4.x range, so fingerprint
 the exact version first. Organized from HackTricks (Orange Tsai's research + recent CVEs).
 
+> **Black-box first (this is a remote skill).** The info-leak handlers, CVE-2021-41773, and **all the
+> Confusion Attacks** are exploited by sending **crafted URLs** — you never need to see the server's
+> config; the config directives quoted below are only *what makes the target vulnerable*, you probe
+> for the *behavior*. Two things need more than a URL: the config-audit greps
+> (`scripts/config_audit.sh`) are **white-box** (config/source access, or use them *after* you land an
+> LFI/RCE), and the `.htaccess` ErrorDocument LFI needs the **precondition** that you can
+> control/upload a `.htaccess` (an upload feature / FTP), not full server access.
+
 ## Fingerprint / confirm + version
 
 `Server:` response header, default error-page signatures, `/icons/` presence. Get the **exact 2.4.x**
