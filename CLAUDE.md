@@ -205,6 +205,23 @@ exposures. Both are passive/OSINT, orchestrator-spawned (never by another agent)
 into `endpoints.md` and their secret/exposure hits come back as candidates for validation. See
 `knowledge-base/reconnaissance/github_dorking/README.md` and `.../virustotal_exposure/README.md`.
 
+### Content-discovery fuzzing (`fuzz-agent`) — when to launch
+
+Spawn `fuzz-agent` **after recon has produced the live hosts + `endpoints.md` + the tech
+fingerprint** (it needs targets *and* criteria), and **before deep class testing** — its discovered
+paths fold into `endpoints.md` and expand every other tester's surface, so running it early pays off.
+It brute-forces hidden directories/files/parameters/virtual-hosts/backups/API-routes on the
+**prioritized live hosts**, driven by **criteria you set**: tech-matched extensions (PHP→`php,bak`,
+ASP.NET→`aspx,config`, …), wordlist tier (`raft-small`→escalate), and host type (web → dirs/files;
+API → api lists + `kr`; vhost → `Host:` fuzz). Rules:
+- **Always dispatch with specific hosts + criteria** — never an open-ended "fuzz everything."
+- **Heavy → VPS, low-and-slow, in-scope only**; respect the engagement's rate/no-DoS rules.
+- On **large targets**, fuzz within the current **100-host batch** on the prioritized hosts, not the
+  whole pool.
+- Discovered paths → `endpoints.md`; interesting hits (exposed configs/backups/`.git`, panels, 403
+  paths) come back as candidates to route (info-disclosure / auth / `bfla-agent` / API testers).
+See `knowledge-base/reconnaissance/fuzzing/README.md`.
+
 ## Large targets — batched dispatch (100 at a time)
 
 A big asset list (a thousand-plus subdomains, up to 100k) must **never** be fed whole into the
@@ -294,8 +311,9 @@ Sub-agent types live in `.claude/agents/` — one per vulnerability class (`sqli
 `xss-agent`, `ssrf-agent`, `idor-agent`, ...), plus `recon-agent`, `subdomain-enum-agent`,
 `shodan-agent`, `validator-agent`, `reporter-agent`, the generic `technology-agent` (see "Technology-based dispatch" below),
 `tips-agent` (applies the user's curated tips collection — see "Tips" below), `dorks-agent`
-(dedicated Google-dorking + leak hunting), `github-dork-agent` (GitHub secret discovery), and
-`virustotal-exposure-agent` (VirusTotal passive endpoint/exposure OSINT). Each
+(dedicated Google-dorking + leak hunting), `github-dork-agent` (GitHub secret discovery),
+`virustotal-exposure-agent` (VirusTotal passive endpoint/exposure OSINT), and `fuzz-agent`
+(content-discovery / fuzzing — see "Content-discovery fuzzing" below). Each
 tester's own file documents exactly what it covers and which `knowledge-base/vulnerabilities/<class>/`
 directory it will load — check there if you're unsure which specialist fits a given surface.
 
