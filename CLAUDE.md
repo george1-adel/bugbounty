@@ -249,6 +249,25 @@ Sub-agent types live in `.claude/agents/` — one per vulnerability class (`sqli
 tester's own file documents exactly what it covers and which `knowledge-base/vulnerabilities/<class>/`
 directory it will load — check there if you're unsure which specialist fits a given surface.
 
+### Baseline specialists — always dispatched (login + API are universal)
+
+Most specialists wait for a matching recon lead (next section). But a handful of classes exist on
+**essentially every application that has a login and an API**, so for every main application you
+dispatch them **by default** — you don't need recon to "find a reason" first, only to point them at
+the concrete login/session/API surface it mapped:
+
+- **Authentication / login family** — there is always a login, so always dispatch `auth-bypass-agent`;
+  almost always a recovery flow, so `reset-password-agent`; plus `registration-otp-2fa-bypass-agent`
+  and `oauth-agent` wherever signup/OTP/2FA or SSO ("Login with …") exist.
+- **API access control** — `idor-agent` (BOLA) and `bfla-agent`: any multi-user app's API has
+  object-level and function-level authorization worth testing, and every app worth testing has an
+  API behind it.
+
+Scope each to the exact endpoints recon actually found (the login/reset/OTP endpoints, the API
+routes in `endpoints.md`). Only skip one if the surface genuinely isn't there — a pure static site
+with no login, or no API at all — and say so explicitly when you do. This baseline is the **floor,
+not the ceiling**: the lead-driven specialists below still get added on top of it.
+
 ### Matching a recon lead to a specialist
 
 `recon-agent` can't spawn anyone — it has no `Agent` tool. The decision to spawn a given
