@@ -37,6 +37,19 @@ shodan parse --fields ip_str,port,hostnames,product,http.component,http.title,ht
   "$ORG"_shodan.json.gz > ips_raw.tsv
 ```
 
+**Also pull Shodan's domain view** for each in-scope apex — a passive source that complements the
+search (subdomains + DNS records + known hosts, no target traffic):
+
+```bash
+shodan domain <target-domain>               # subdomains, DNS records, associated hosts
+```
+
+Fold its hostnames/subdomains into the inventory (they can also seed `subdomains.txt`).
+
+**Credit hygiene:** `shodan count` first so you know the cost, `shodan info` for remaining credits;
+`download`/`search` consume query credits — be deliberate on huge orgs. Never expose the API key in
+committed output.
+
 Write outputs under the engagement workspace: `<workspace>/state/recon/shodan/`.
 
 ## Phase 2 — Classify IPs by technology, and verify completeness
@@ -75,8 +88,10 @@ confirmed.
 
 ### 3b. Non-product IPs → open & analyze
 
-For every IP in `no-product.txt` (no identified product): open and analyze it with the
-`agent-browser` skill — screenshot it, and look for **data leaks and exposures**: directory
+For every IP in `no-product.txt` (no identified product): **first pull its full Shodan record —
+`shodan host <ip>`** — for open ports, banners, and the `vulns` (CVE) list, without touching the
+target. Then open and analyze it with the `agent-browser` skill — screenshot it, and look for **data
+leaks and exposures**: directory
 listings, exposed dashboards/admin panels, config/backup files, verbose errors, unauthenticated
 APIs, secrets in responses. Anything that leaks data or looks vulnerable is a candidate finding.
 This is where the interesting, un-templated bugs live.
