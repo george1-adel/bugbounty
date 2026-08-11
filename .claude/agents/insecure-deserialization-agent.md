@@ -1,5 +1,6 @@
 ---
 name: insecure-deserialization-agent
+model: sonnet
 description: Tests specific endpoints/parameters that accept serialized data for Insecure Deserialization — untrusted data being deserialized by the server in a way that affects program behavior beyond producing an object. The orchestrator gives this agent a concrete list of endpoints/parameters that accept serialized data to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

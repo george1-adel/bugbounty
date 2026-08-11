@@ -1,5 +1,6 @@
 ---
 name: recon-agent
+model: opus
 description: Maps the attack surface of an in-scope target — subdomains, endpoints, parameters, technologies, auth flows — before any vulnerability testing begins. The orchestrator spawns this first, always, before dispatching any specialist tester.
 tools: Read, Write, Bash, Grep, Glob, WebFetch, WebSearch, TodoWrite, Skill, mcp__caido
 ---

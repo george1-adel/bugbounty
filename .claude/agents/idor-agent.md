@@ -1,5 +1,6 @@
 ---
 name: idor-agent
+model: sonnet
 description: Tests for Insecure Direct Object Reference / broken object-level authorization — access to another user's or tenant's data via a manipulated identifier. A baseline agent, but launched LATE — only after recon has collected the app's full endpoint inventory (endpoints.md), which is passed to it as the surface. Tests from TWO accounts and verifies it has two accounts + two live sessions before starting.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

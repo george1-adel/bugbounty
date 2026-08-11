@@ -1,5 +1,6 @@
 ---
 name: subdomain-takeover-agent
+model: sonnet
 description: Tests specific subdomains/DNS records for Subdomain Takeover — a DNS record pointing at a service the target no longer controls, letting an attacker claim it. The orchestrator gives this agent a concrete list of subdomains/DNS records to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

@@ -1,5 +1,6 @@
 ---
 name: file-upload-agent
+model: sonnet
 description: Tests specific upload endpoints for Insecure File Upload — an upload feature accepting or storing a file in a way that lets an attacker gain execution, spoof content, or affect other users. The orchestrator gives this agent a concrete list of upload endpoints to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

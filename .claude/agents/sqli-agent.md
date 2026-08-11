@@ -1,5 +1,6 @@
 ---
 name: sqli-agent
+model: sonnet
 description: Tests specific endpoints/parameters for SQL injection (error-based, blind boolean, blind time-based, UNION-based, second-order). The orchestrator gives this agent a concrete list of surfaces to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

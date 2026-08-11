@@ -1,5 +1,6 @@
 ---
 name: xxe-agent
+model: sonnet
 description: Tests specific endpoints that accept XML for XML External Entity (XXE) — an XML parser resolving external entities defined in attacker-supplied XML. The orchestrator gives this agent a concrete list of endpoints that accept XML to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

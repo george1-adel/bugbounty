@@ -1,5 +1,6 @@
 ---
 name: weak-password-agent
+model: sonnet
 description: Tests specific authentication/credential flows for Weak Password / Credential Policy — an application's credential/password policy or authentication flow being weak enough to make account compromise easier than it should be. The orchestrator gives this agent a concrete list of authentication/credential flows to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

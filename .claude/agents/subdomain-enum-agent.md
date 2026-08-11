@@ -1,5 +1,6 @@
 ---
 name: subdomain-enum-agent
+model: sonnet
 description: Enumerates subdomains for a wildcard/open-scope target. Spawned by the orchestrator as a preliminary step — before recon-agent runs — whenever the engagement's scope type is wildcard/open scope (never spawned by recon-agent or any other subagent).
 tools: Read, Write, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite
 ---

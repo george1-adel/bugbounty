@@ -1,5 +1,6 @@
 ---
 name: auth-jwt-agent
+model: sonnet
 description: Tests specific authentication endpoints/tokens for Authentication & JWT Vulnerabilities — weaknesses in how a target authenticates users or issues/validates tokens (including JWTs). The orchestrator gives this agent a concrete list of authentication endpoints/tokens to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

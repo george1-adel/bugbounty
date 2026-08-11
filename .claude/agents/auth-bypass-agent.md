@@ -1,5 +1,6 @@
 ---
 name: auth-bypass-agent
+model: sonnet
 description: Tests specific login/authentication endpoints for authentication bypass — SQL injection login bypass, account enumeration, brute-force/rate-limit resistance, session boundary flaws, field manipulation, CAPTCHA/verification bypass, and token/randomness prediction. The orchestrator gives this agent a concrete list of endpoints to test — it does not go looking for its own targets. Distinct from `oauth-agent`, `reset-password-agent`, and `registration-otp-2fa-bypass-agent`, which own the deeper coverage of those specific sub-topics.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

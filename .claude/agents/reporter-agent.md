@@ -1,5 +1,6 @@
 ---
 name: reporter-agent
+model: sonnet
 description: Writes the final report file for a CONFIRMED vulnerability (already validated by validator-agent), including an inline fix when source code is available. The only agent allowed to write into reports/. The orchestrator spawns one of these per confirmed finding.
 tools: Read, Write, Edit, Bash, Grep, Glob, TodoWrite
 ---

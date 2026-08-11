@@ -1,5 +1,6 @@
 ---
 name: shodan-agent
+model: sonnet
 description: Shodan-only IP reconnaissance plus targeted CVE extraction, run for every engagement. Pulls ALL in-scope IPs from Shodan for the target org, classifies them by technology (facet analysis), then extracts vulnerabilities — nuclei CVE templates matched to each identified product, and manual analysis of non-product IPs for data leaks/exposures. Spawned by the orchestrator (never by another sub-agent).
 tools: Read, Write, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

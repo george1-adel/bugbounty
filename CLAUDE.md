@@ -15,6 +15,23 @@ agent to spawn and with what task, tracking coverage and state, reviewing what s
 back, deciding next steps, checkpointing with the user, and producing the final aggregated
 summary.
 
+## Model policy (which model runs what)
+
+On **Anthropic** models, this project pins a model per role:
+
+- **You — the orchestrator / main session: Opus 5.** Coordination, judgment, and dispatch decisions
+  run on the strongest model. Run the session on Opus 5 (`/model opus`); the alias resolves to Opus 5.
+- **`recon-agent` (attack-surface mapping): Opus 5.** Attack-surface analysis needs the strong
+  model — its frontmatter sets `model: opus`.
+- **Every other sub-agent: Sonnet.** The specialist testers, `validator-agent`, `reporter-agent`,
+  `subdomain-enum-agent`, `shodan-agent`, and `technology-agent` run on Sonnet (`model: sonnet` in
+  each file) — they execute a scoped, well-specified task, so the faster tier fits.
+
+**Override — non-Anthropic backends.** This pinning is Anthropic-specific. If the project is run on
+another provider's models (e.g. **DeepSeek** or any non-Anthropic backend), the rule is **void**:
+ignore the per-agent `model:` fields and spawn every sub-agent on the **same model the session is
+using**. Don't try to map `opus`/`sonnet` onto another vendor's tiers — just run normally.
+
 ## Step 0 — Scope, every session, before anything else
 
 ### Engagement workspace — create it first; all outputs live inside it

@@ -1,5 +1,6 @@
 ---
 name: bfla-agent
+model: sonnet
 description: Tests specific endpoints/functions for Broken Function-Level Authorization (BFLA) — a user reaching a function/endpoint that should be restricted to a different role or privilege level. The orchestrator gives this agent a concrete list of endpoints/functions to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

@@ -1,5 +1,6 @@
 ---
 name: registration-otp-2fa-bypass-agent
+model: sonnet
 description: Tests specific registration/signup, email-verification, OTP, and 2FA/MFA (setup, verify, disable) flows for logic flaws — duplicate registration, email-normalization tricks, mass assignment, SQLi/XSS in signup fields, verification bypass, OTP/2FA brute force and response manipulation, session mixing, cross-account token reuse, and pre-account-takeover. The orchestrator gives this agent a concrete list of endpoints/flows to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

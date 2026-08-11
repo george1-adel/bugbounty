@@ -1,5 +1,6 @@
 ---
 name: rce-agent
+model: sonnet
 description: Tests specific endpoints/parameters for Remote Code Execution / Command Injection — attacker-controlled input reaching a point where the server executes it as code or an OS command. The orchestrator gives this agent a concrete list of endpoints/parameters to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---
