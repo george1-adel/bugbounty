@@ -33,19 +33,7 @@ logger = logging.getLogger("vt_exposure")
 
 
 def check_tool(cmd_name: str) -> str | None:
-    """Check if a CLI tool is available."""
-    if cmd_name == "virustotal":
-        p = Path("/home/OFFA/.local/bin/virustotal")
-        if p.exists():
-            return str(p)
-    elif cmd_name == "virustotal2":
-        p = Path("/home/OFFA/.local/bin/virustotal2")
-        if p.exists():
-            return str(p)
-    elif cmd_name == "httpx":
-        p = Path("/home/OFFA/Tools/httpx")
-        if p.exists():
-            return str(p)
+    """Check if a CLI tool is available (resolved from PATH — portable across machines/VPS)."""
     return shutil.which(cmd_name)
 
 

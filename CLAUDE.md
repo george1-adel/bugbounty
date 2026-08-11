@@ -196,6 +196,15 @@ WebSearch tool (or Google CSE API if keyed). Passive → local, no VPS. URL hits
 `s3_buckets` dork category) — like S3 references recon spots in HTTP/JS — route to `cloud-storage-agent`
 (`knowledge-base/vulnerabilities/cloud_storage_misconfig/`) once you confirm the bucket is in-scope.
 
+**GitHub secret discovery + VirusTotal exposure run every engagement (passive OSINT).** Spawn
+`github-dork-agent` for the target's company/org/domain — it searches GitHub Code Search for exposed
+credentials/keys/configs, validating ownership/freshness before reporting (needs GitHub tokens in
+`state/github_tokens.env`, gitignored). Spawn `virustotal-exposure-agent` on the domain/subdomain
+list — it pulls historical URLs from VirusTotal, probes them with `httpx` (on the VPS), and ranks
+exposures. Both are passive/OSINT, orchestrator-spawned (never by another agent); their URL finds fold
+into `endpoints.md` and their secret/exposure hits come back as candidates for validation. See
+`knowledge-base/reconnaissance/github_dorking/README.md` and `.../virustotal_exposure/README.md`.
+
 ## Large targets — batched dispatch (100 at a time)
 
 A big asset list (a thousand-plus subdomains, up to 100k) must **never** be fed whole into the
@@ -284,8 +293,9 @@ finding get "reported" by simply mentioning it in a summary — it isn't filed u
 Sub-agent types live in `.claude/agents/` — one per vulnerability class (`sqli-agent`,
 `xss-agent`, `ssrf-agent`, `idor-agent`, ...), plus `recon-agent`, `subdomain-enum-agent`,
 `shodan-agent`, `validator-agent`, `reporter-agent`, the generic `technology-agent` (see "Technology-based dispatch" below),
-`tips-agent` (applies the user's curated tips collection — see "Tips" below), and `dorks-agent`
-(dedicated Google-dorking + leak hunting). Each
+`tips-agent` (applies the user's curated tips collection — see "Tips" below), `dorks-agent`
+(dedicated Google-dorking + leak hunting), `github-dork-agent` (GitHub secret discovery), and
+`virustotal-exposure-agent` (VirusTotal passive endpoint/exposure OSINT). Each
 tester's own file documents exactly what it covers and which `knowledge-base/vulnerabilities/<class>/`
 directory it will load — check there if you're unsure which specialist fits a given surface.
 
