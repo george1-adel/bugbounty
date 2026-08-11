@@ -60,7 +60,8 @@ amass assetfinder findomain gospider unfurl anew cero waybackurls hakrawler qsre
 patterns in `~/.gf`), the XSS reflection pipeline `Gxss kxss dalfox`, the JS-mining stack `jsluice subjs trufflehog` (the
 JS-Miner equivalent), `byp4xx` (403/401 bypasser) + `~/tools-bypass403/bypass-403.sh`, `sqlmap` (+ `~/Atlas` tamper
 suggester) for SQLi, the GraphQL kit `clairvoyance` + `~/graphw00f` + `~/graphql-cop` + `~/GraphQLmap`,
-the content-discovery kit `ffuf feroxbuster kr` + **SecLists at `~/SecLists`**, and `arjun uro` via pip. Run the tool
+the content-discovery kit `ffuf feroxbuster kr` + **SecLists at `~/SecLists`**, `wpscan` (WordPress),
+and `arjun uro` via pip. Run the tool
 on the VPS, write its output to a file there, pull the file back, and reason over it locally. If the
 VPS is unreachable, that's a **blocker** to report to the orchestrator (same as a CAPTCHA) — don't
 silently fall back to hammering the local link.

@@ -1,0 +1,28 @@
+# WordPress paths/files worth requesting (black-box). Source: HackTricks.
+## login / admin
+/wp-login.php
+/wp-admin/
+/wp-admin/admin-ajax.php
+/wp-admin/admin-post.php
+/xmlrpc.php
+## version / info
+/readme.html
+/license.txt
+/wp-sitemap.xml
+/wp-cron.php
+## REST (enumeration / SSRF)
+/wp-json/
+/wp-json/wp/v2/users
+/wp-json/wp/v2/pages
+/wp-json/oembed/1.0/embed?url=
+/wp-json/oembed/1.0/proxy?url=
+## sensitive files
+/wp-config.php
+/wp-config.php.bak
+/.wp-config.php.swp
+/wp-content/debug.log
+/wp-content/uploads/
+## content dirs
+/wp-content/plugins/
+/wp-content/themes/
+/wp-includes/
