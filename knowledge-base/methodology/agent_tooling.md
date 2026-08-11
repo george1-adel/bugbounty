@@ -56,7 +56,8 @@ ssh -i "$KEY" "$VPS" "$R; ffuf -w wl.txt -u https://target/FUZZ -o out.json"  # 
 scp -i "$KEY" "$VPS":~/out.json ./                                          # pull results back to analyze
 ```
 Installed there: `subfinder httpx dnsx puredns shuffledns massdns ffuf nuclei katana gau gotator
-amass assetfinder findomain gospider unfurl anew cero waybackurls` (+ `arjun` via pip). Run the tool
+amass assetfinder findomain gospider unfurl anew cero waybackurls hakrawler qsreplace gf` (+ gf
+patterns in `~/.gf`), the XSS reflection pipeline `Gxss kxss dalfox`, and `arjun uro` via pip. Run the tool
 on the VPS, write its output to a file there, pull the file back, and reason over it locally. If the
 VPS is unreachable, that's a **blocker** to report to the orchestrator (same as a CAPTCHA) — don't
 silently fall back to hammering the local link.
@@ -184,6 +185,49 @@ for t in open("tokens.txt"):
 For real entropy estimation, compute Shannon entropy / char-set size over the sample. A 32+ char
 CSPRNG token is not brute-forceable; a short/sequential/timestamped one is — corroborate a
 "weak" verdict with an actual decode/pattern, never entropy alone.
+
+## Burp active scan "reflected input" (whole-target reflection hunt) → Gxss/kxss + dalfox
+
+**What Burp does:** you run an active scan across every in-scope request with the "input reflected in
+the response" checks on; Burp injects a unique marker into each parameter and flags where it echoes
+back, so you find every reflection across the whole target at once.
+
+**Agent equivalent — a CLI pipeline (runs on the VPS, low-and-slow):**
+
+```bash
+# 1) collect every URL with parameters for the target (endpoints.md + archives + a crawl)
+cat state/attack-surface/endpoints.md state/recon/*.txt 2>/dev/null | grep -Eo 'https?://[^ ]+' \
+  | anew urls.txt
+gau "$TARGET" --subs | anew urls.txt ; waybackurls "$TARGET" | anew urls.txt
+katana -u "https://$TARGET" -jc -silent | anew urls.txt
+
+# 2) normalize/dedupe (collapse near-duplicate param sets) and keep only param-bearing / XSS-candidate URLs
+cat urls.txt | uro | gf xss | anew xss_candidates.txt
+
+# 3) REFLECTION DETECTION (the "input reflected" scan): which params reflect, and which special
+#    chars survive UNENCODED — Gxss marks reflections; kxss reports the unfiltered chars per param
+cat xss_candidates.txt | Gxss -c 20 | tee gxss_hits.txt
+cat xss_candidates.txt | kxss | tee kxss_hits.txt      # e.g. "URL: ... Unfiltered: [ \" < > ]"
+
+# 4) DEEPER active scan + verification (context analysis, payloads, WAF-aware, headless verify;
+#    optional blind-XSS callback). This is the closest analog to Burp's full XSS scanner.
+dalfox file xss_candidates.txt --delay 750 --worker 1 -o dalfox_out.txt   # low-and-slow
+#   blind: dalfox file xss_candidates.txt -b https://<your-interactsh-or-collector>
+```
+
+- **`Gxss`/`kxss` = the reflection finder** (unique-marker reflection + which of `" ' < > $ ( ) { }`
+  come back unencoded). That "unfiltered chars" list is exactly what tells you the context is
+  breakable — the automated version of the researcher's canary-and-auto-scroll.
+- **`dalfox` = the active scanner** — feed it the reflected URLs, it identifies the context, tries
+  context-matched payloads, is WAF-aware, and headless-verifies real execution.
+- **Hidden params** the URL set didn't reveal → `arjun` first (below), then push its finds back
+  through the pipeline.
+- **Rate discipline:** these fire many requests → **VPS**, `--delay`/`-c 1` low-and-slow (the
+  "resource pool" equivalent), so you don't hammer or get blocked.
+
+**Caido variant (proxy-driven, when Caido is wired):** `caido_list_requests` to pull the captured
+history → replay each with a canary via `caido_batch_send` → `caido_diff_responses` to find where the
+canary reflects. Same idea, driven through MCP instead of the CLI.
 
 ## Param Miner (hidden parameters) → arjun
 

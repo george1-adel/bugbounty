@@ -105,11 +105,14 @@ form `action` / hidden inputs, `document.write`, and anything passing input into
    logins (CVE-only), internal services (session-sharing = high value), full auth app. "Get dug in
    like a tick" on the no-functionality/hidden endpoints others skip — force *any* different response
    (fuzz endpoints/params/headers/cookies, change method GET→POST/PUT, change Content-Type to JSON).
-2. **Find reflections at scale** — inject a **canary** (a unique marker, e.g. `arson`) into every
-   source and locate every place it echoes back. Run it as a reflected/stored-input scan (in our
-   toolchain: scripted canary injection + Caido MCP where available; **`arjun`** to discover hidden
-   params/headers — the Param-Miner equivalent, see `../../methodology/agent_tooling.md`). Heavy
-   fuzzing runs on the **VPS**, "low and slow."
+2. **Find reflections across the whole target** — this is the researcher's Burp active-scan step,
+   done as a CLI pipeline (no Burp): collect every param-bearing URL (`endpoints.md` + `gau`/
+   `waybackurls`/`katana`) → `uro | gf xss` to dedupe/filter → **`Gxss`/`kxss`** to detect which
+   params reflect and **which special chars survive unencoded** (the canary/`arson` reflection scan,
+   automated) → **`dalfox`** for the deeper context-aware active scan + headless verification. Add
+   `arjun` for hidden params. Full pipeline in `../../methodology/agent_tooling.md` ("Burp active scan
+   → Gxss/kxss + dalfox"). Runs on the **VPS**, low-and-slow. (Caido variant: pull history →
+   `caido_batch_send` a canary → `caido_diff_responses`.)
 3. **Read each reflection's context and Content-Type.** Reflection in `application/json` isn't XSS
    *unless* served as `text/html` (a real, common misconfig). Reflection in a `.js` file or a cookie
    with no rendered DOM → JS-injection maybe, no element to write. Distinguish a **custom** 404/page
