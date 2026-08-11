@@ -26,6 +26,35 @@ Sessions for "attacker" and "victim" come from `state/session.md` (and, for mult
 the multiple accounts captured there — e.g. Gmail `+attacker` / `+victim` addresses). Read them
 from there; never hardcode cookies in a script that gets committed.
 
+## Where things run — high-volume operations go to the VPS, never the local link
+
+**Hard rule: any operation that sends many requests runs on the VPS, not locally.** The local
+internet connection is metered/limited, so high-volume outbound traffic must leave the VPS's link
+instead. This applies to **all** agents.
+
+**Runs on the VPS (offload it):**
+- **Fuzzing** — `ffuf`, `feroxbuster`, parameter mining at scale (`arjun`), content discovery.
+- **Brute-force / mass DNS** — subdomain brute (`shuffledns`), mass resolve (`puredns`/`dnsx`), any
+  wordlist-driven guessing.
+- **Mass probing / scanning** — `httpx`/`nuclei` over large host lists, `masscan`/`nmap`.
+- **OOB listeners** — `interactsh-client` / Collaborator-style servers (they need the VPS's public
+  IP for callbacks anyway — this is both the metering fix and the correct home for them).
+- **Anything that fires hundreds-plus requests** (e.g. race windows, large `caido_batch_send`).
+
+**Can stay local (low volume):** a handful of `curl`/Repeater-style requests, reading a page,
+diffing a few requests, editing files, analysis. Rule of thumb: **more than a few dozen requests,
+or a wordlist involved → VPS.**
+
+**How** (connection details in `state/vps.md`, gitignored — read it for the exact key/host):
+```bash
+KEY=/home/george/Downloads/bugbounty.pem; VPS=ubuntu@13.60.179.191
+ssh -i "$KEY" "$VPS" 'ffuf -w wl.txt -u https://target/FUZZ -o out.json'   # run heavy work there
+scp -i "$KEY" "$VPS":~/out.json ./                                          # pull results back to analyze
+```
+Run the tool on the VPS, write its output to a file there, pull the file back, and reason over it
+locally. If the VPS is unreachable, that's a **blocker** to report to the orchestrator (same as a
+CAPTCHA) — don't silently fall back to hammering the local link.
+
 ## Autorize → `scripts/autorize.py` (you operate it — no human sets the rules)
 
 **What Autorize does:** you browse as the victim; it silently replays each request with the

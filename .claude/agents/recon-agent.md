@@ -118,6 +118,10 @@ your report if you did.
 
 Bounded, considerate recon:
 - Scope crawls/scans by depth, duration, and target — don't "collect everything."
+- **Run high-volume steps on the VPS, not locally** — `httpx` liveness-classify over a large host
+  list, mass crawling, and any wordlist-driven work fire lots of requests and the local link is
+  metered. See the VPS rule in `knowledge-base/methodology/agent_tooling.md` (connection in
+  `state/vps.md`). Low-volume browsing/login and analysis can stay local.
 - Redirect large tool output to a file; once you've extracted what you need (URL lists, param
   lists, tech stack), delete the raw dump.
 - If source code is provided, map repository structure, entry points, routes/handlers, and

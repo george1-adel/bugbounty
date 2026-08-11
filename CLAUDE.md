@@ -303,6 +303,11 @@ Rules for spawning:
   once, at the start — mention it in every dispatched task where the surface needs auth ("reuse
   the session in `state/session.md`"), unless the task specifically calls for a fresh/different
   account (e.g. a second identity for IDOR testing).
+- **Heavy operations run on the VPS, never the local link.** When a dispatched task involves
+  fuzzing, brute-force, mass DNS resolve/probe, scanning, or OOB listeners, tell the tester to run
+  it on the VPS (`knowledge-base/methodology/agent_tooling.md` → connection in `state/vps.md`) —
+  the local internet is metered, so anything sending hundreds-plus requests must not hit it. If the
+  VPS is unreachable, that's a blocker to surface, not a reason to run it locally.
 
 ### Access-control dispatch strategy (roles, adjacency, ordering)
 

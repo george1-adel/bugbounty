@@ -31,6 +31,9 @@ into it further or treat it as in-scope.
 3. **DNS-resolve** the merged list (`puredns`/`dnsx`) so it only contains names that actually exist.
    Do **not** HTTP-probe/liveness-classify, cloud-filter, or screenshot — that's `recon-agent`'s job
    on your list; your job ends at "these names resolve." Don't duplicate it.
+   - **Mass resolve and any brute-force run on the VPS, not locally** — they fire thousands of
+     queries and the local link is metered. See the VPS rule in
+     `knowledge-base/methodology/agent_tooling.md` (connection in `state/vps.md`).
 4. Write the final deduped, resolved list to `state/attack-surface/subdomains.txt` (one hostname per
    line) — this one file is your deliverable, in addition to returning the summary in your report.
 

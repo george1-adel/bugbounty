@@ -13,6 +13,11 @@ state/browser_auth.json
 # standing across engagements (not per-engagement like the files above). Never commit.
 state/gmail_credentials.md
 
+# VPS connection details (IP + SSH key path) for offloading high-volume operations. Standing
+# infra, semi-sensitive — never commit. The .pem key lives outside the repo (~/Downloads).
+state/vps.md
+*.pem
+
 # Per-engagement recon artifacts (real target subdomains/endpoints/paths). Working state only —
 # never version-controlled. (state/COVERAGE.md is intentionally tracked as cross-session memory.)
 state/attack-surface/
