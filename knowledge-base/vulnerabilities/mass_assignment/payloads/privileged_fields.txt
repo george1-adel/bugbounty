@@ -1,0 +1,57 @@
+# Privileged property names to inject into create/update requests (and feed to arjun for mining).
+# Source: HackTricks Mass Assignment / BOPLA. Try flat, then nested, then alternate casing/verbs.
+
+## privilege / trust flags
+role
+roles
+isAdmin
+is_admin
+admin
+isadmin
+permissions
+verified
+emailVerified
+kycStatus
+staff
+moderator
+superuser
+
+## ownership / tenant pivots (write-side IDOR -> pivot to idor/)
+ownerId
+owner
+organizationId
+org
+tenantId
+accountId
+userId
+teamId
+groupId
+
+## business-flow knobs
+price
+discount
+chosen_discount
+coupon
+credit
+balance
+limit
+refundAmount
+status
+approved
+
+## backend processing (may chain to SSRF/RCE)
+templateId
+conversionParams
+exportFormat
+webhookUrl
+filePath
+callbackUrl
+
+## classic isadmin variants (values)
+# "isadmin": true   |   "isadmin": "true"   |   "admin": 1   |   "admin": true
+# "roles": [ { "id": 1, "name": "ADMIN" } ]
+
+## nested shapes to try when a flat key is rejected
+# {"profile":{"organizationId":7}}
+# {"order":{"owner":{"id":7}}}
+# {"user":{"team":{"id":1}}}
