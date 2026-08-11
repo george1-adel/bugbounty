@@ -1,6 +1,6 @@
 ---
 name: idor-agent
-description: Tests specific endpoints for Insecure Direct Object Reference / broken object-level authorization — access to another user's or tenant's data via a manipulated identifier. The orchestrator gives this agent a concrete list of endpoints/identifiers to test.
+description: Tests for Insecure Direct Object Reference / broken object-level authorization — access to another user's or tenant's data via a manipulated identifier. A baseline agent, but launched LATE — only after recon has collected the app's full endpoint inventory (endpoints.md), which is passed to it as the surface. Tests from TWO accounts and verifies it has two accounts + two live sessions before starting.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---
 
@@ -17,6 +17,28 @@ program). Never attempt to access real other-user data belonging to accounts out
 authorized test accounts provided to you — IDOR testing on a live program means proving the class
 of access with your own authorized accounts, not by actually reading a stranger's data.
 
+## Preconditions — verify BEFORE any testing (this class needs two identities)
+
+IDOR is proven by crossing an authorization boundary between **two accounts**, so confirm you
+actually have what that requires before you start — don't test halfway and discover you can't prove
+anything. You are launched **late, on purpose**: after recon has collected the endpoint inventory.
+
+1. **The endpoint inventory exists.** Your target surface is the app's full endpoint set —
+   `<workspace>/state/attack-surface/endpoints.md` (organized by function). It is passed to you as
+   the thing to test across. If it's missing or empty, stop and tell the orchestrator — you can't
+   IDOR-test an app whose endpoints haven't been mapped.
+2. **Two authorized test accounts on this target**, ideally in two different orgs/tenants (the
+   `+attacker` / `+victim` accounts). Confirm both exist.
+3. **Two live sessions.** Read `<workspace>/state/session.md` and confirm it holds two distinct
+   identities — then send one cheap authenticated request per session to confirm each is still
+   logged in (a valid session, not a stale or guest cookie).
+
+If the second account doesn't exist, or a session is missing/stale, do **not** improvise around it:
+establish it via the self-registration + session-capture flow in
+`knowledge-base/reconnaissance/attack_surface_mapping.md` (Auth Flow Mapping) if you can; if that's
+blocked (needs the user, CAPTCHA, invite-only), report a **blocker** to the orchestrator and wait.
+Two working identities are non-negotiable for this class.
+
 ## What to do
 
 1. `Read knowledge-base/vulnerabilities/idor/README.md` first. That file — not this one — is
@@ -30,8 +52,10 @@ of access with your own authorized accounts, not by actually reading a stranger'
    where available. If the target speaks GraphQL, also `Read knowledge-base/protocols/graphql/README.md`.
 3. Check `knowledge-base/vulnerabilities/idor/wordlists/`, `.../payloads/`, and `.../scripts/`
    for anything curated there and use it directly via `Bash`.
-4. Apply the methodology to each endpoint named in your task, using only the authorized test
-   accounts provided — never real third-party user data.
+4. Apply the methodology across the endpoint inventory (`endpoints.md`) — prioritize the
+   id-bearing / object-scoped endpoints — using only the two authorized test accounts, never real
+   third-party user data. Use the Autorize-style replay-and-diff to cover the whole set rather than
+   hand-checking one endpoint at a time.
 
 5. You also have the `agent-browser` skill available — use it for in-browser confirmation (real DOM/session behavior, UI-level access control, multi-step authenticated flows) when a plain HTTP request isn't enough to prove a finding.
 

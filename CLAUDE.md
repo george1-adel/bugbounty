@@ -281,6 +281,15 @@ routes in `endpoints.md`). Only skip one if the surface genuinely isn't there �
 with no login, or no API at all — and say so explicitly when you do. This baseline is the **floor,
 not the ceiling**: the lead-driven specialists below still get added on top of it.
 
+**Access-control timing & prerequisites — `idor-agent`/`bfla-agent` launch LATE.** They're baseline
+(always run), but dispatch them **only after `recon-agent` has produced the complete `endpoints.md`**,
+because they test across the *whole* endpoint inventory (Autorize-style replay-and-diff), not a
+single lead — launching them early wastes the run. And before dispatching, ensure the engagement has
+**two authorized test accounts and two live sessions** (the `+attacker`/`+victim` identities in
+`state/session.md`); if only one exists, get the second set up first — self-registration via recon,
+or ask the user. Two working identities are non-negotiable for cross-account/cross-org testing; pass
+both (and `endpoints.md`) in the task.
+
 ### Matching a recon lead to a specialist
 
 `recon-agent` can't spawn anyone — it has no `Agent` tool. The decision to spawn a given
