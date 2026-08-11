@@ -203,6 +203,14 @@ responses, then reason over the diff. Recon's job is to capture and hand over th
 **not** to run the replay itself (that's a vulnerability test, and it belongs to the specialists —
 see `../methodology/agent_tooling.md`).
 
+### API-specific recon
+
+When the target exposes an API (it almost always does), also apply the API recon in
+`../protocols/api/README.md`: the path/subdomain indicators (`/api`, `/v1`, `/swagger`,
+`openapi.json`, `api.`/`dev.`/`uat.` subdomains), reading Swagger/OpenAPI docs in full, `shodan`
+(CLI is keyed on this machine) for API hosts, Wayback for zombie/old-version APIs, and mining JS for
+endpoints+parameter names. Feed anything found into `endpoints.md`.
+
 ### JavaScript analysis (high-yield — a distinct source of endpoints, secrets, and request shapes)
 
 The JS bundles are a treasure map. Three things to pull from them:

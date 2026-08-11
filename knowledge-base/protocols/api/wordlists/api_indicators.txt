@@ -1,0 +1,30 @@
+# API indicators — paths/subdomains that reveal a web API, and response tells. Source: HackTricks API Recon.
+#
+# --- path segments ---
+/api
+/api/v1
+/v1
+/v2
+/v3
+/rest
+/swagger
+/swagger.json
+/openapi.json
+/api-docs
+/doc
+/docs
+/graphql
+/graphiql
+/altair
+/playground
+#
+# --- subdomain prefixes ---
+api.
+uat.
+dev.
+developer.
+test.
+#
+# --- response body tells (grep for these) ---
+{"message": "Missing Authorization token"}
+content-type: application/json

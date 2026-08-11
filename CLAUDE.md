@@ -261,7 +261,9 @@ the concrete login/session/API surface it mapped:
   and `oauth-agent` wherever signup/OTP/2FA or SSO ("Login with …") exist.
 - **API access control** — `idor-agent` (BOLA) and `bfla-agent`: any multi-user app's API has
   object-level and function-level authorization worth testing, and every app worth testing has an
-  API behind it.
+  API behind it. Point these (and `mass-assignment-agent`) at `knowledge-base/protocols/api/README.md`
+  for API-specific recon and techniques (method/content-type tampering, mass assignment, HPP,
+  AuthN≠AuthZ / tRPC, SOAP/CXF).
 
 Scope each to the exact endpoints recon actually found (the login/reset/OTP endpoints, the API
 routes in `endpoints.md`). Only skip one if the surface genuinely isn't there — a pure static site
