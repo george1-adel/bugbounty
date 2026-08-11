@@ -1,18 +1,19 @@
 ---
 name: idor
-description: Insecure Direct Object Reference / broken object-level authorization — detection, exploitation, and validation
+description: Insecure Direct Object Reference / Broken Object-Level Authorization (BOLA) — detection, ID enumeration (predictable and unpredictable/UUID), the full parameter-manipulation & bypass catalog, blind detection, modern surfaces (GraphQL/gRPC/presigned-URLs/MFA/websocket), exploitation, validation, and chaining.
 ---
 
 # IDOR (Insecure Direct Object Reference / Broken Object-Level Authorization)
 
-The application uses a client-supplied identifier to fetch an object but doesn't verify the
-requester is authorized to access *that specific object* — only that they're authenticated, or
-that they hold *a* role, without checking the object actually belongs to them / their tenant.
+The application uses a client-supplied identifier to fetch/modify an object but doesn't verify the
+requester is authorized to access *that specific object* — only that they're authenticated, or that
+they hold *a* role, without checking the object belongs to them / their tenant. Payoff: horizontal
+or vertical escalation, mass data exfiltration, account takeover.
 
-> **Seeded content.** The techniques below were captured from a practitioner's methodology as a
-> starting set — the mental model and the highest-value patterns, not an exhaustive catalog. Grow
-> it from other sources over time. Companion function-level content lives in
-> [`../bfla/README.md`](../bfla/README.md); the two are tested together in practice.
+> **Seeded + expanded.** Core mental model and highest-value patterns captured from a practitioner's
+> methodology; breadth from HackTricks IDOR and the SnailSploit offensive-checklist. Companion
+> function-level content: [`../bfla/README.md`](../bfla/README.md) — the two are tested together.
+> `idor-agent` verifies its **two accounts + two sessions** and reads `endpoints.md` before starting.
 
 ## The core mental model: what does the backend validate *on*?
 
@@ -21,104 +22,186 @@ actually checking?** You're reasoning about the *structure* of the authorization
 source. The productive failure modes:
 
 - It checks **"is the requester an admin?"** but not **"an admin *of the org that owns this
-  object*?"** → an admin (or owner) of a *different* organization can access the object. This is
-  the single highest-yield pattern below.
+  object*?"** → an admin/owner of a *different* organization can access the object. Highest-yield.
 - It validates the **session identity** but the endpoint takes a **separate id parameter** that
-  overrides it (e.g. `/api/users/{id}` returns whoever's id you pass, while the cookie is only
-  used for "are you logged in").
+  overrides it (`/api/users/{id}` returns whoever's id you pass; the cookie only means "logged in").
 - The request carries **two identifiers** and it validates the wrong one (see Multi-parameter gap).
 
 Infer what's validated from the request itself: which of the auth header / cookie / body id does
 flipping each one actually change the response? That tells you where the check is — and isn't.
 
+## The loop (two accounts)
+
+Two accounts per role, one **attacker** and one **victim** → discover features that return/modify
+sensitive data → intercept those requests → **swap the IDs** keeping your own session/token → if you
+reach or change the victim's object, it's IDOR. If it seems immune, try the **bypasses** below
+(encoding, method/type change, supplying an id where none is asked). Watch for **information leaks**
+in exports/emails/notifications — an id leaked now is an IDOR input later.
+
 ## Attack Surface
 
-- Any endpoint taking an object id: `/api/orders/{id}`, `?doc=123`, `node_id`/`folder_id` in a
-  body, GraphQL `node(id:)` and id-bearing query arguments (see [`../../protocols/graphql/`](../../protocols/graphql/README.md)).
-- Multi-tenant apps: anything scoped to an org/workspace/tenant — the cross-org pattern above.
-- Endpoints reached through a shared-resource action (share, invite, move, rename, shortcut) where
-  the object id travels in the request.
-- Ids that appear **in responses** — one endpoint leaks an id (member id, connection id, node id)
-  that is the missing input for an IDOR on a *different* endpoint. Always note ids a response
-  hands you.
+**Where identifiers live** — path (`/api/user/1234`, `/files/<uuid>`), query (`?id=42`,
+`?invoice=2024-00001`), body/JSON (`{"user_id":321}`), headers/cookies (`X-Client-ID: 4711`), and
+**JWT claims** (`sub`, `org_id`) / signed cookies (tamper if the server re-trusts them). Prefer
+read/update endpoints (GET/PUT/PATCH/DELETE).
 
-**Not IDOR-testable this way:** an endpoint that returns *your* data purely from your session with
-**no id in the request** (e.g. `/me`) — swapping sessions just returns the attacker's own data.
-The replay-and-diff approach only finds bugs where an id or shared reference is present.
+- **Multi-tenant apps** — anything scoped to an org/workspace/tenant (the cross-org pattern above).
+- **Shared-resource actions** — share/invite/move/rename/shortcut, where the object id travels.
+- **Ids that appear in responses** — one endpoint leaks an id (member/connection/node id) that's the
+  missing input for an IDOR on a *different* endpoint. Always note ids a response hands you.
+- **Modern surfaces**: GraphQL `node(id:)` / id args in queries+mutations (per-field authz — see
+  [`../../protocols/graphql/`](../../protocols/graphql/README.md)); **gRPC/protobuf** (ids in binary
+  — `grpcurl`, fetch `.proto` if reflection on); **cloud presigned URLs** (S3/GCS/Azure — tamper the
+  `Key=`/object path, replay cross-tenant); **observability** (`/api/v2/traces`, Jaeger/Zipkin spans
+  leak user ids); **OAuth/OIDC** (`state`/`code`, PKCE); **2FA/MFA** (`/api/users/{id}/totp-secret`,
+  backup-codes, disable-2fa); **notifications/webhooks**; **websocket/socket.io room ids**.
+- **High-impact endpoints** to prioritize — see `wordlists/high_impact_endpoints.txt`.
 
-## Detection Techniques
+**Not IDOR-testable this way:** an endpoint returning *your* data purely from your session with **no
+id in the request** (`/me`) — swapping sessions just returns the attacker's own data.
 
-**Identifier manipulation — even when ids look unguessable:**
-- Sequential numeric ids are trivially enumerable, but the vulnerability is the *missing check*,
-  not the guessability — prove it by accessing another account's object, not by noting ids
-  increment.
-- Even when ids are **large random values or UUIDs**, still try replacing them with small
-  sequential integers (`1, 2, 3 …`) — some backends accept both forms.
-- **Don't stop at 1/2/3 returning "not found."** Ids often start high (e.g. the first ticket is
-  `1000`, not `1`). Sweep a wide/large range before concluding an endpoint isn't enumerable. (A
-  real support-ticket IDOR in the source material only surfaced around id ~53 of a *large* random
-  space, and again only after climbing past the low numbers on a sequential endpoint.)
+## Detection
 
-**Cross-account / cross-org:** with two authorized test accounts (ideally in two different orgs —
-the `+attacker` / `+victim` accounts from `state/session.md`), take an object id belonging to A
-and request it as B. Then, specifically, as an **admin/owner of a different org** — that's the
-pattern the same-org test misses.
+### Identifier manipulation
 
-**Replay-and-diff at scale:** to test many endpoints at once, use the Autorize-equivalent
-replay-and-diff script in [`../../methodology/agent_tooling.md`](../../methodology/agent_tooling.md)
-— capture the victim's requests during recon, replay each with the attacker's session, flag the
-ones that come back with the victim's data. This is how you cover a 200-endpoint app instead of
-hand-checking each in a GUI.
+- **Direct change** — `id=1` → `id=2`; sequential ids are trivially enumerable, but the bug is the
+  *missing check*, not the guessability — prove it by reaching another account's object.
+- **Add a missing id** — a request without one may honor it: `GET /api/messages` →
+  `GET /api/messages?user_id=<victim>`. Infer the param name from other requests or `arjun`.
+- **GUID/UUID replacement**, **decode-then-modify** (base64/hex → change → re-encode), **numeric↔
+  non-numeric** substitution, **parameter-name replacement** (`album_id`→`account_id`).
+- **Shape tricks** — array wrapping `{"id":19}`→`{"id":[19]}`, JSON object wrapping
+  `{"id":111}`→`{"id":{"id":111}}`, array/object element swaps, JSON Patch/Merge-Patch bodies.
+- **File-type manipulation** — append `.json`/`.xml`/`.config`; `/resource/123` vs `/resource/123.json`
+  can differ (esp. Rails). **Wildcards** — `/api/users/*` (rare, cheap to try).
+- **Multi-parameter validation gap** — when a request carries two ids (e.g. a `folder_id` you *can*
+  access plus a target object), and a direct attempt is denied, check *which* id the backend
+  validated. Put **your own** accessible id in the validated slot and the target in the other — a
+  "create document" you're not allowed to do may succeed if it only checks `folder_id` and you point
+  it at *your* folder. Always know how many ids the request carries and which you legitimately control.
+- **Don't stop at 1/2/3 "not found".** Ids often start high (first ticket `1000`, not `1`); sweep a
+  wide range before concluding. (A real support-ticket IDOR only surfaced near id ~53 of a *large*
+  random space, and again only after climbing past the low numbers on a sequential endpoint.)
+
+### Finding *unpredictable* / UUID ids (still valid bugs — don't dismiss them)
+
+An id you can't guess isn't safe if you can **leak** it or it's **not actually random**:
+- **UUID analysis** — a `v1` UUID is time+node based (predictable clock) → forgeable for
+  reset-tokens etc.; watch for **fixed UUIDs** (`00000000-…`, `11111111-…`) used for admin/test
+  accounts. Read the version digit.
+- **Harvest leaked ids from archives/OSINT** — Wayback CDX, AlienVault OTX, URLScan, CommonCrawl,
+  VirusTotal; automate with `waymore`/`gau`/`waybackurls` + a UUID regex. Also GitHub search, the
+  `Referer` header, and "Sign in with" OAuth buttons leaking org UUIDs. Exact queries in
+  `payloads/leaked_id_sources.txt`. Leak an *old* id and you can often brute the ones after it.
+- **Leak from the app itself** — list/search/autocomplete APIs, error messages, GraphQL error
+  suggestions, analytics/log endpoints, and any endpoint that *translates* an identifier (email→GUID).
+
+### Blind detection
+
+Compare responses between valid/invalid ids for subtle diffs (size, timing, error string); **OOB** —
+inject a tracking URL into a modifiable param and watch for a callback; **cache/existence oracle** —
+`ETag`/`Last-Modified`/`If-None-Match` and CDN cache keys can confirm an object exists without full
+access. **Error-message oracle** — endpoints that answer "User not found" vs "File does not exist"
+vs a validation error let you enumerate users/files (`ffuf -fr 'User not found'`).
+
+### Replay-and-diff at scale
+
+To cover a whole `endpoints.md` instead of hand-checking each: use the Autorize-equivalent
+replay-and-diff in [`../../methodology/agent_tooling.md`](../../methodology/agent_tooling.md) —
+capture the victim's requests, replay each with the attacker's session, flag the ones returning the
+victim's data. This is the primary technique for `idor-agent`'s two-identity sweep.
+
+## Enumeration (agent-executable — heavy sweeps run on the VPS)
+
+Integer sweeps, combinatorial two-id fuzzing, and username/file oracles are `ffuf`/`curl`/Python,
+not Burp — examples in `scripts/enum_ids.sh`. Anything wordlist-driven or firing many requests runs
+on the **VPS** (metered local link — see the VPS rule in `agent_tooling.md`); keep your valid session
+while incrementing ids.
+
+## Bypass techniques (when the direct swap is denied)
+
+Catalog with concrete forms in `payloads/manipulation_bypass.txt`:
+- **ID obfuscation** — hashed (collect legit hashes→map), encoded (decode base64/hex, modify,
+  re-encode), encrypted (spot the pattern).
+- **HTTP method switching** — `GET /api/users/123` → `POST`/`PUT`.
+- **Content-Type manipulation** — `application/json` ↔ `application/xml`.
+- **HTTP Parameter Pollution** — `?id=attacker&id=victim`, `user_id[]=attacker&user_id[]=victim`;
+  **JSON duplicate keys** — `{"user_id":"attacker","user_id":"victim"}` (parser-dependent).
+- **Mixed-case / path normalization** — `/ADMIN/…`, dot-segments, `%2F`; **path traversal in the id**
+  — `POST /users/delete/MY_ID/../VICTIM_ID`.
+- **Outdated API version** — `/v3/users/123`→403 but `/v1/users/123`→200.
+- **Request smuggling** (advanced) — inject a victim id into the back-end request when the front-end
+  strips it.
+- **Mass-assignment flavor** — add fields not in the schema (`"role":"admin"`, `"user_id":"victim"`,
+  `"is_admin":true`), test `camelCase`/`snake_case`/`UPPER` variants and nested objects. (Overlaps
+  `../mass_assignment/`.)
 
 ## Exploitation & Validation
 
-- Use only the authorized test accounts. Prove the boundary is crossed with *your* accounts —
-  never read a real third party's data.
-- Test read **and** write/update/delete/move/rename/share on the same object — write-path BOLA is
-  usually higher severity than read.
-- **Multi-parameter validation gap:** when a request carries two identifiers (e.g. a `folder_id`
-  you *can* access plus content/object you supply), and a direct attempt is denied, check *which*
-  id the backend validated. Put *your own* accessible id in the validated slot and the target in
-  the other — a "create document" you're not allowed to do may succeed if the backend only checks
-  the `folder_id` and you point it at *your* folder. Always know how many parameters the request
-  carries and that you legitimately control at least one of them.
-- A `200` with a *different* length than the victim's response isn't automatically "not
-  vulnerable" — it can mean the object was returned with *some* fields filtered. Read it.
+- Use only the two authorized test accounts. Prove the boundary with *your* accounts — never read a
+  real third party's data.
+- Test **read AND write/update/delete/move/rename/share** on the same object — write-path BOLA is
+  usually higher severity. Try create/update/delete even on endpoints that *look* read-only (price
+  change via `PUT`).
+- A `200` with a *different* length than the victim's isn't automatically "not vulnerable" — fields
+  may be filtered; read it.
+- Check **mobile API** endpoints and **older API versions** for the same object (they often differ),
+  and parallel admin endpoints (`/api/users/myinfo` vs `/api/admins/myinfo`).
 
 ## Severity escalation — before you report
 
 Don't file at the first working level. Climb:
 1. Works against the role just below the owner → baseline.
 2. Works against a *lower* role → higher.
-3. Works, and the request takes an id, **from an account entirely outside the org** → higher
-   still; with sensitive data (PII, financial, credentials) this can be P1/Critical.
-Report at the **highest severity you can actually demonstrate**, not the first one you hit. (See
-[`../../methodology/validation.md`](../../methodology/validation.md) and
+3. Works, request takes an id, **from an account entirely outside the org** → higher still; with
+   sensitive data (PII, financial, credentials) this is often P1/Critical.
+Report at the **highest severity you can actually demonstrate**. (See
+[`../../methodology/validation.md`](../../methodology/validation.md),
 [`../../methodology/reporting.md`](../../methodology/reporting.md).)
+
+## Chaining & escalation
+
+- **IDOR + information disclosure** — when the IDOR needs an unguessable id, find a leak (a user-list
+  API, a response that hands you the id) and feed it in.
+- **IDOR + Stored XSS** — if the IDOR lets you modify data other users view (profile name, comment),
+  plant an XSS → cross-user stored XSS.
+- **Feature abuse** — add items to another user's cart, trigger actions on their behalf, exhaust
+  resources tied to their account.
 
 ## False Positives
 
 - Reachability ≠ IDOR: an endpoint returning your *own* data on a session swap is correct.
-- Intentionally-public/shared objects (link-shared docs, public listings) accessed "cross-account"
+- Intentionally public/shared objects (link-shared docs, public listings) accessed "cross-account"
   are by design — check the feature's intended access model first.
 - Two test accounts that are actually in the same org/tenant by design.
-- A replay-diff "BYPASSED" is a *heuristic* (status + length) — confirm the data is the victim's
-  and sensitive, not a shared template or a generic 200.
+- A replay-diff "BYPASSED" is a *heuristic* (status + length) — confirm the data is the victim's and
+  sensitive, not a shared template or a generic 200; a cacheable `200/304` can mislead.
 
 ## Impact
 
-Unauthorized read/modify/delete of other users'/tenants' data (PII, financial, documents, private
-messages); account takeover when the exposed object carries credentials/tokens/reset material.
-Cross-org object access on multi-tenant SaaS is typically high/critical.
+Unauthorized read/modify/delete of other users'/tenants' data (PII, financial, documents, messages);
+account takeover when the exposed object carries credentials/tokens/reset material. Cross-org object
+access on multi-tenant SaaS is typically high/critical; sequential ids → mass breach.
 
 ## Reporting Notes
 
 State the exact two authorized accounts (and their orgs), the exact id swapped, the exact data or
 action exposed, whether read or write, and horizontal vs. vertical vs. cross-org. Report at the
-highest demonstrated severity per the escalation ladder above.
+highest demonstrated severity per the escalation ladder.
+
+## Tools (agent-executable — no Burp GUI)
+
+Autorize/AuthMatrix → the replay-and-diff in `agent_tooling.md`; `arjun` (hidden id params);
+`kiterunner` (IDOR-prone API endpoints); `ffuf`/`curl`/Python (id sweeps, on the VPS); `waymore`/`gau`
+(leaked ids); `grpcurl` (gRPC). See `agent_tooling.md` for how each Burp workflow maps to a script.
 
 ---
 
-Supporting files: `wordlists/` (id-parameter names for mining — see `arjun` per
-`../../methodology/agent_tooling.md`), `payloads/`, `scripts/` (e.g. the replay-diff harness).
+Supporting files:
+- `wordlists/id_param_names.txt` — id-bearing parameter names (manipulate / mine with `arjun`)
+- `wordlists/high_impact_endpoints.txt` — prioritized IDOR-prone endpoint patterns
+- `payloads/manipulation_bypass.txt` — the manipulation + bypass catalog (concrete forms)
+- `payloads/leaked_id_sources.txt` — archive/OSINT queries to harvest leaked (UUID) ids
+- `scripts/enum_ids.sh` — integer sweep / combinatorial / username-oracle enumeration (run on VPS)
+
 `idor-agent` reads this file first, then `../../methodology/agent_tooling.md`.

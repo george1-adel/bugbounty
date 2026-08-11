@@ -1,0 +1,37 @@
+# IDOR / BOLA id-bearing parameter names — manipulate these, and mine for hidden ones with arjun.
+# Source: HackTricks IDOR + SnailSploit offensive-checklist. Extend from each target's JS/docs.
+id
+user_id
+userid
+account_id
+file
+file_id
+doc
+document
+record
+item
+order
+order_id
+number
+num
+profile
+edit
+view
+filename
+object
+key
+uuid
+guid
+group
+role
+org_id
+tenant_id
+node_id
+folder_id
+invoice
+lead_id
+chat_users
+owner
+owner_id
+target_id
+is_admin

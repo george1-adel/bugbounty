@@ -1,0 +1,50 @@
+# High-impact IDOR-prone endpoint patterns — prioritize these. Source: SnailSploit checklist.
+# {id}/{user_id} = swap to a victim's; test read AND write.
+#
+# --- user profile / account ---
+/settings/profile
+/user/profile
+/user/settings
+/account/settings
+/profile
+/username
+/api/users/{id}
+/api/users/{id}/profile
+/api/users/myinfo
+/api/admins/myinfo
+#
+# --- auth / MFA (high value) ---
+/api/users/{id}/backup-codes
+/api/users/{id}/totp
+/api/users/{id}/totp-secret
+/api/users/{id}/disable-2fa
+/api/users/{id}/sessions
+/oauth/authorize            # state / code params
+#
+# --- payment / financial (test create/update/delete even if "read-only") ---
+/api/orders/{id}
+/api/invoices/{id}
+/api/payment-methods/{id}
+#
+# --- notifications / webhooks ---
+/api/notifications/{id}
+/api/notifications/settings/{user_id}
+/api/webhooks/{id}/config
+/api/users/{id}/email-preferences
+/api/alerts/{id}/settings
+#
+# --- real-time / collaboration ---
+/socket.io/?room={id}
+/api/rooms/{id}/join
+/api/live-sessions/{id}
+/api/collaborative-docs/{id}
+#
+# --- admin / config ---
+/api/users            # user management
+/api/config
+/api/access-control
+#
+# --- cloud / observability (id leakage & object refs) ---
+/api/v2/traces        # OTel/Jaeger spans leak user ids
+/v1/traces
+# presigned object URLs (S3/GCS/Azure): tamper Key= / object path
