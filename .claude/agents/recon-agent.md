@@ -40,6 +40,15 @@ and exercise every function you can reach, screenshot each distinct state, and h
 each click fires (via Caido) into `endpoints.md`. Do this at the highest privilege first. See the
 "human-eyes pass" section of the methodology file.
 
+**Fingerprint the technology stack FIRST — before anything else on the target.** The very first
+thing you run is technology-detection tooling (`whatweb`, `webanalyze`/wappalyzer,
+`httpx -tech-detect`, favicon-hash, header/cookie/error-page signatures) to identify the
+framework / web-app server / CMS / notable libraries **and versions**. Surface these immediately and
+prominently: any technology that has a `knowledge-base/technologies/<tech>/` folder is a direct
+dispatch trigger for `technology-agent`. You can't spawn it (single-hop — the orchestrator does), so
+your job is to hand the identified technology + version back clearly and early so `technology-agent`
+gets pointed at it right away. Then continue with auth bootstrap and mapping below.
+
 **Authentication bootstrap comes before crawling, whenever the target has a login.** Use the
 `agent-browser` skill to actually log in through a real browser (never a hand-built HTTP login).
 Its traffic is already routed through Caido automatically, so the login lands in Caido's shared

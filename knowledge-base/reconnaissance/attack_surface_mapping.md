@@ -240,8 +240,11 @@ rely on automation alone — the manual pass is where the good finds are.
 
 ## Technology Fingerprinting
 
-Identify the stack — framework, web/app server, CMS, notable libraries — **and versions** where you
-can get them. This isn't just inventory: it's the trigger for **technology-based dispatch**. When a
+**Run this FIRST — it's the very first thing recon does on the target**, before auth bootstrap and
+mapping, because it feeds `technology-agent` dispatch early. Identify the stack — framework, web/app
+server, CMS, notable libraries — **and versions** where you can get them, using the tech-detection
+tools (`whatweb`, `webanalyze`/wappalyzer, `httpx -tech-detect`, favicon-hash, header/cookie/error
+signatures). This isn't just inventory: it's the trigger for **technology-based dispatch**. When a
 technology you fingerprint has a folder under `../technologies/<tech>/`, that's a concrete lead for
 the orchestrator to send `technology-agent` at it (see the Technologies category README). So report
 each identified technology as a named lead with its version and how you confirmed it — the version
