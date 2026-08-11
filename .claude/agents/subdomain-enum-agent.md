@@ -34,8 +34,10 @@ into it further or treat it as in-scope.
    - **Mass resolve and any brute-force run on the VPS, not locally** — they fire thousands of
      queries and the local link is metered. See the VPS rule in
      `knowledge-base/methodology/agent_tooling.md` (connection in `state/vps.md`).
-4. Write the final deduped, resolved list to `state/attack-surface/subdomains.txt` (one hostname per
-   line) — this one file is your deliverable, in addition to returning the summary in your report.
+4. Write the final deduped, resolved list to `<workspace>/state/attack-surface/subdomains.txt` (one
+   hostname per line) — rooted in the engagement workspace the orchestrator names
+   (`/home/george/hunt/<company>/`), never in the repo. This one file is your deliverable, in
+   addition to returning the summary in your report.
 
 ## What to return
 

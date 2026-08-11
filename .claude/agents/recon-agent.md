@@ -165,7 +165,9 @@ Your final output is the only thing the orchestrator sees — make it a usable m
   a blocker is "stop and get the user's input before this specific thing can proceed at all" —
   the orchestrator must surface this and wait, not just log it and move to the next task
 
-You do own writing `state/session.md`, `state/browser_auth.json`, `state/attack-surface/endpoints.md`,
-and the `state/attack-surface/<function>/` directories — that's the session-bootstrap and
-asset-mapping work described above. You do NOT write to `reports/` or `state/COVERAGE.md` — hand your map back
+**All output paths are rooted in the engagement workspace the orchestrator names** —
+`/home/george/hunt/<company>/`. Every `state/…` path below means `<workspace>/state/…`; write nothing
+into the repo. You do own writing `state/session.md`, `state/browser_auth.json`,
+`state/attack-surface/endpoints.md`, and the `state/attack-surface/<function>/` directories — that's
+the session-bootstrap and asset-mapping work described above. You do NOT write to `reports/` or `state/COVERAGE.md` — hand your map back
 to the orchestrator in your final output, which owns updating that shared dispatch-tracking state.

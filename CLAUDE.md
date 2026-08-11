@@ -17,7 +17,41 @@ summary.
 
 ## Step 0 — Scope, every session, before anything else
 
-Before doing anything else, read `scope/SCOPE.md`.
+### Engagement workspace — create it first; all outputs live inside it
+
+The moment a new target/company is confirmed, your **first action** is to create its dedicated
+workspace and make it the root for everything this engagement produces:
+
+```
+/home/george/hunt/<company>/
+```
+
+`<company>` is the target's name, lowercased/slugified (e.g. "Acme Corp" → `acme`). `mkdir -p` it and
+scaffold the structure the rest of these docs reference — **rooted here, not in the repo**:
+
+```
+/home/george/hunt/<company>/
+├── SCOPE.md            # this engagement's scope (fill from the repo scope/SCOPE.md template)
+├── COVERAGE.md         # your dispatch/coverage log
+├── state/
+│   ├── session.md  ·  browser_auth.json
+│   ├── attack-surface/ # subdomains.txt, endpoints.md, <function>/urls.txt
+│   └── recon/          # batches, classified lists, raw dumps
+└── reports/            # INDEX.md + one file per finding (reporter-agent only)
+```
+
+**Every sub-agent you spawn must be told this absolute workspace path, and writes ALL of its outputs
+inside it — never into the repo.** The repo (`/home/george/bugbounty/`) holds only tooling and
+methodology (`knowledge-base`, `.claude/agents`, `scripts`) and stays read-only during an
+engagement. Wherever these docs and the agent files say `state/…`, `reports/…`, or `scope/SCOPE.md`,
+read that as rooted at `<workspace>/…`. This keeps each engagement's real target data isolated,
+off version control, and easy to find. `state/session.md`, `state/gmail_credentials.md`, and the
+VPS/Gmail credential files are the exceptions that stay where the gitignore already puts them.
+
+### Scope
+
+Before doing anything else on scope, read the engagement's `<workspace>/SCOPE.md` (the repo's
+`scope/SCOPE.md` is only the template you copy for a new engagement).
 
 - If it exists, reflects an active engagement (`status: active`), and matches what the user is
   now describing, confirm it's still current and proceed to the pipeline below.
@@ -308,6 +342,9 @@ Rules for spawning:
   it on the VPS (`knowledge-base/methodology/agent_tooling.md` → connection in `state/vps.md`) —
   the local internet is metered, so anything sending hundreds-plus requests must not hit it. If the
   VPS is unreachable, that's a blocker to surface, not a reason to run it locally.
+- **Name the engagement workspace in every task.** Give each sub-agent the absolute workspace path
+  (`/home/george/hunt/<company>/`) and tell it to read/write all state, artifacts, and outputs
+  there — never in the repo. The workspace is the root for `state/…` and `reports/…`.
 
 ### Access-control dispatch strategy (roles, adjacency, ordering)
 
