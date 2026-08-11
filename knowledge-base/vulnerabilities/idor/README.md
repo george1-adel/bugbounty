@@ -136,6 +136,93 @@ Catalog with concrete forms in `payloads/manipulation_bypass.txt`:
   `"is_admin":true`), test `camelCase`/`snake_case`/`UPPER` variants and nested objects. (Overlaps
   `../mass_assignment/`.)
 
+### Path & encoding tricks (ordered cheap→noisy)
+
+- **Trailing slash / path normalization** — some auth checks run on normalized paths, others don't:
+  `/api/v5/users/99`→403 but `/api/v5/users/99/`→200. Try adding and removing the trailing slash.
+
+- **Double-slash / obfuscated separators** — routers and proxies sometimes collapse duplicate
+  separators: `/api/v5/users/99`→403 but `/api/v5//users//99`→200. Also try `/.`, `//.` variations
+  — quick to test.
+
+- **Version downgrade (legacy endpoints)** — older API versions often miss modern authz checks:
+  `/api/v5/users/99`→403 but `/api/v2/users/99`→200. Try `v4`, `v3`, `v2` — especially on apps
+  that ship multiple API versions simultaneously.
+
+- **Subpath / endpoint variant** — different controllers can apply inconsistent rules; try
+  `/api/v5/users/99/profile`, `/api/v5/users/99/details`, `/info`, `/summary` when the base path
+  is blocked.
+
+- **Multi-ID / filter parameter abuse** — list endpoints that accept filters or comma lists can
+  leak other records: `/api/v5/users?where=id:100,99` returns both. Try `ids[]=…`, `where` filters,
+  comma-separated values.
+
+- **Query param vs path** — same resource accessible through different routes with different checks:
+  `/api/v5/users/99`→403 but `/api/v5/users?id=99`→200. Test the id in path vs query string.
+
+- **Type confusion (string vs integer)** — different parsing code paths may treat types differently:
+  `/api/v5/users/99`→403 but `/api/v5/users/"99"`→200 or `/api/v5/users/abc99`→200. Try quoting
+  numbers, adding alpha prefixes, or sending the id in a JSON body instead of the path.
+
+- **Leading zeros / hex / alternate numeric formats** — numeric parsing quirks:
+  `/api/v5/projects/099`→200, `/api/v5/projects/0x63`→200. Test `099`, `0xNN`, `0NNN` where the
+  server does numeric comparisons.
+
+- **Null byte / control characters (`%00`)** — some parsers truncate on control characters and
+  ignore trailing validation: `/api/v5/projects/99%00`→200. Try `%00` and other control encodings
+  when the server doesn't sanitize them.
+
+- **Header / proxy-based bypass** — reverse proxies sometimes honor headers that alter internal
+  routing or auth decisions (test within program rules — can be noisy):
+  ```
+  GET /api/v5/admin/99
+  Host: target
+  X-Original-URL: /api/v5/admin/100
+  → 200 (if proxy honored the header)
+  ```
+  Also try `X-Rewrite-URL`, `X-Forwarded-For`, `X-Custom-IP-Authorization`.
+
+- **Unicode / encoded-space trick ← high-yield** — introduce an encoded space (`%20`) or subtle
+  encoded character around the id so different layers normalize it differently:
+  `/api/v1/projects/99`→403 but `/api/v1/projects/99%20`→200. Variants: `%20` before the id,
+  trailing `%20`, `%20/`, `%09`, combined with version downgrade or trailing slash. Works because
+  one layer sees `99%20` as `99` (trailing space) while another strips/normalizes it — sidestepping
+  the auth hook. This one gives real high-impact bugs repeatedly.
+
+- **Composite / chained variants** — when a single trick fails, combine two or three:
+  `/api/v2/projects/99%20/`→200 (version downgrade + encoded char + trailing slash). Work through
+  the list systematically before concluding an endpoint is protected.
+
+### Quick-reference bypass checklist
+
+Start with the cheapest / lowest-noise and escalate:
+1. Trailing slash, double slash, subpath variants, query param vs path.
+2. Version downgrade (`v5`→`v2`→`v1`).
+3. Type/format tricks — strings, leading zeros, hex.
+4. Encoding tricks — `%20` (trailing), `%00`, `%09`, combined forms.
+5. Parameter tricks — HPP, array/JSON pollution, add a missing id param.
+6. Combine two or three tricks when single tests fail.
+7. Log request + response (status + body snippet) — that's your PoC.
+
+### طرق تجاوز الـ Object Level Authorization — مرجع سريع
+
+| التقنية | مثال |
+|---|---|
+| **إضافة Parameter** | `GET /api_v1/messages`→401 vs `?user_id=victim_uuid`→200 |
+| **HTTP Parameter Pollution** | `?user_id=ATTACKER_ID&user_id=VICTIM_ID` |
+| **Array pollution** | `?user_id=YOUR_ID[]&user_id=VICTIM_ID[]` |
+| **إضافة `.json`** (Ruby apps) | `/user_data/2341`→401 vs `/user_data/2341.json`→200 |
+| **API Version قديمة** | `/v3/users_data/1234`→403 vs `/v1/users_data/1234`→200 |
+| **تغليف الـ ID في Array** | `{"id":111}` → `{"id":[111]}` |
+| **تغليف الـ ID في JSON Object** | `{"id":111}` → `{"id":{"id":111}}` |
+| **JSON Parameter Pollution** | `{"user_id":<legit_id>,"user_id":<victim_id>}` |
+| **Wildcard** | جرب `*` بدل الـ ID (نادر، لكن أحياناً بيشتغل) |
+| **Numeric ID enumeration** | اختبر مدى واسع من الأرقام — مش تخمين عشوائي |
+| **تبديل مسار الـ Role** | `/api/users/myinfo` → `/api/admins/myinfo` |
+| **تغيير HTTP Method** | GET → POST → PUT |
+| **Encoded-space trick** | `/projects/99`→403 vs `/projects/99%20`→200 |
+| **أداة:** Burp Extension **Autorize** | أتمتة الفحص بجلسات مختلفة |
+
 ## Exploitation & Validation
 
 - Use only the two authorized test accounts. Prove the boundary with *your* accounts — never read a
