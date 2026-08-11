@@ -126,7 +126,9 @@ Catalog with concrete forms in `payloads/manipulation_bypass.txt`:
 - **HTTP method switching** — `GET /api/users/123` → `POST`/`PUT`.
 - **Content-Type manipulation** — `application/json` ↔ `application/xml`.
 - **HTTP Parameter Pollution** — `?id=attacker&id=victim`, `user_id[]=attacker&user_id[]=victim`;
-  **JSON duplicate keys** — `{"user_id":"attacker","user_id":"victim"}` (parser-dependent).
+  **JSON duplicate keys** — `{"user_id":"attacker","user_id":"victim"}` (parser-dependent). Full
+  technique (per-technology first/last parsing, JSON key-collision) in
+  `../../methodology/parameter_pollution.md`.
 - **Mixed-case / path normalization** — `/ADMIN/…`, dot-segments, `%2F`; **path traversal in the id**
   — `POST /users/delete/MY_ID/../VICTIM_ID`.
 - **Outdated API version** — `/v3/users/123`→403 but `/v1/users/123`→200.

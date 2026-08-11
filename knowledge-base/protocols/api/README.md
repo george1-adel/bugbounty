@@ -66,7 +66,8 @@ it usually lists parameters the frontend never uses.
   inject a **new parameter** with a URL-encoded separator (`#`, `&`, `?`, `=`), e.g.
   `administrator%26x=y`, and watch for a changed response / `Unknown parameter` / `Parameter not
   supported` — a differing response strongly suggests it's vulnerable. Exploit by fuzzing the
-  injected param name from a wordlist.
+  injected param name from a wordlist. **Full technique (client HPP, per-technology parsing, SSPP,
+  JSON injection) in `../../methodology/parameter_pollution.md`.**
 - **Response-diff discipline** — don't only look for `200`. Compare **body size**, **JSON shape**,
   **error messages**, **response time**, and **headers**. A `Response Length +15 bytes` can be the
   only tell — and it's enough.

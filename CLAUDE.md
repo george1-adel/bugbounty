@@ -463,6 +463,12 @@ Recon *detects and flags* GraphQL; it never tests it. The tester reads the Graph
 transport-specific mechanics (per-operation testing, introspection, argument over-fetch, aliases/
 batching, DoS). The same "transport, not a class" logic applies to any future protocol reference.
 
+Likewise **`knowledge-base/methodology/parameter_pollution.md`** (HTTP Parameter Pollution / SSPP /
+JSON injection) is a shared **technique** reference, not a class and not an agent — when a parameter
+surface is in play, point the access-control (`idor-agent`/`bfla-agent`), injection (`sqli-agent`),
+auth-family, and `business-logic-agent` at it in their task, and route whatever it uncovers to the
+matching class.
+
 Rules for spawning:
 - **Scope each task narrowly and concretely.** Name the exact endpoint(s), parameter(s), or code
   paths recon actually found. "Test the API for IDOR" is not a task; "Test `GET
