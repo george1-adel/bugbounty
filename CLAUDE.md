@@ -205,6 +205,28 @@ Y hosts remain in the pool" — and **ask whether to take the next 100**. Contin
 yes; stop and summarize on no. This per-batch gate is a hard checkpoint like Checkpoint 1/2, not a
 courtesy.
 
+## Multiple main applications — one at a time (checkpoint between each)
+
+A target's scope usually centers on **one main application** — a full app users log into, with its
+own authentication and business logic — sometimes two, occasionally several. A "main application" is
+distinct from marketing/static/edge hosts: it's one with a real login and app-specific logic, worth
+the full vulnerability pipeline. `recon-agent` identifies these and flags them.
+
+When recon surfaces **more than one** main application, do **not** work them in parallel or as one
+pile. **Pick one and run the entire pipeline on it end-to-end** — deep recon, Checkpoint 1 dispatch,
+specialists, validation, reporting — until that application is fully worked. **Then stop and ask the
+user** whether to move to the next one ("finished `<app>` — N findings; move on to `<next app>`?").
+Continue on yes; stop and summarize on no. This is a hard checkpoint, the same kind as between
+large-target batches.
+
+Why one at a time: each main app has its own auth, session, roles, and logic — juggling several at
+once dilutes focus and burns the shared session/state. Finishing one cleanly, and letting the user
+set the order and appetite, beats shallow coverage across all of them at once.
+
+This is orthogonal to the 100-host batch loop above: that loop is for large *subdomain* scopes of
+mostly non-application hosts; a single main application may itself still be batched internally if it
+spans many subdomains.
+
 ## How delegation works here
 
 All delegation is single-hop, through you. Specialist tester agents do **not** have the `Agent`

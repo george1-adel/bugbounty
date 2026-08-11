@@ -137,6 +137,10 @@ Your final output is the only thing the orchestrator sees — make it a usable m
   plus the per-function breakdown — grouped by function/asset, with method, auth requirement, and
   anything notable (file upload, ID-taking, redirect target, URL-fetching, etc.). Confirm the
   human-eyes click-through pass was actually done and its endpoints folded in.
+- **Main application(s)**: which in-scope origin(s) are full applications — a real login plus
+  app-specific business logic — versus marketing/static/edge hosts. Flag them explicitly; when
+  there's more than one, the orchestrator works them one at a time with a user checkpoint between
+  each (`CLAUDE.md` → "Multiple main applications"), so it needs this call from you.
 - **Technology stack**: frameworks, libraries+versions, CMS, web/app server, cloud provider
   signals. **Flag each technology that has a `knowledge-base/technologies/<tech>/` folder as an
   explicit dispatch lead** for `technology-agent` (with the version and how you confirmed it) — this

@@ -119,8 +119,13 @@ this file; those live elsewhere (per-function param lists, the JS-analysis outpu
 list). `endpoints.md` is only the endpoints.
 
 Most companies have exactly one host carrying a full production application (a very large company
-might have two or three) — that host is where this inventory matters most. Build it by **unioning
-every discovery source, then deduplicating**:
+might have two or three, occasionally more) — that host is where this inventory matters most. A
+**main application** = a host with a real login and its own business logic, as opposed to
+marketing/static/edge hosts. **Identify and flag the main application(s) explicitly** and report
+them to the orchestrator: when there's more than one, the orchestrator works them **one at a time**
+with a user checkpoint between each (see `CLAUDE.md` → "Multiple main applications"), so it needs to
+know which origins those are. Build the inventory by **unioning every discovery source, then
+deduplicating**:
 
 1. **Crawler** — `katana` (and any other crawler you trust) over the *authenticated* app. This is
    the spine of the list. Use every crawling mode available, not one pass.
