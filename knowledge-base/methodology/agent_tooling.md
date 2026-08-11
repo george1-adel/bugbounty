@@ -59,7 +59,8 @@ Installed there: `subfinder httpx dnsx puredns shuffledns massdns ffuf nuclei ka
 amass assetfinder findomain gospider unfurl anew cero waybackurls hakrawler qsreplace gf` (+ gf
 patterns in `~/.gf`), the XSS reflection pipeline `Gxss kxss dalfox`, the JS-mining stack `jsluice subjs trufflehog` (the
 JS-Miner equivalent), `byp4xx` (403/401 bypasser) + `~/tools-bypass403/bypass-403.sh`, `sqlmap` (+ `~/Atlas` tamper
-suggester) for SQLi, and `arjun uro` via pip. Run the tool
+suggester) for SQLi, the GraphQL kit `clairvoyance` + `~/graphw00f` + `~/graphql-cop` + `~/GraphQLmap`,
+and `arjun uro` via pip. Run the tool
 on the VPS, write its output to a file there, pull the file back, and reason over it locally. If the
 VPS is unreachable, that's a **blocker** to report to the orchestrator (same as a CAPTCHA) — don't
 silently fall back to hammering the local link.

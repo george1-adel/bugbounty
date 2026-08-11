@@ -1,0 +1,13 @@
+# GraphQL endpoint paths for content discovery. Source: HackTricks. Confirm each with query{__typename}.
+/graphql
+/graphiql
+/graphql.php
+/graphql/console
+/api
+/api/graphql
+/graphql/api
+/graphql/graphql
+/v1/graphql
+/v2/graphql
+/query
+/index.php?graphql

