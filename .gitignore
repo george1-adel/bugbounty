@@ -27,6 +27,14 @@ state/vps.md
 # credential — never commit.
 state/google_cse.md
 
+# VirusTotal API key(s) for virustotal-exposure-agent's virustotal/virustotal2 CLIs. Real
+# credentials, standing across engagements. Never commit.
+state/virustotal.env
+
+# Per-engagement archives (real target COVERAGE/recon). Engagement data lives outside the repo
+# (/home/george/hunt/<company>/) — never version-controlled.
+state/archive/
+
 # Per-engagement recon artifacts (real target subdomains/endpoints/paths). Working state only —
 # never version-controlled. (state/COVERAGE.md is intentionally tracked as cross-session memory.)
 state/attack-surface/

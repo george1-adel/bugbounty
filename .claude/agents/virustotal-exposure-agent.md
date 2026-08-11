@@ -16,6 +16,7 @@ Only analyze the target domain, subdomain file, or IP range file specified in yo
 ## What to do
 
 1. `Read knowledge-base/reconnaissance/virustotal_exposure/README.md` first. That file — not this one — is where the actual methodology lives: normalization, HTTP probing rules, scoring heuristics, secret detection patterns, false-positive traps, and reporting format. Apply it as written.
+   - **Load the VirusTotal API key from `state/virustotal.env`** (gitignored — `VT_API_KEY`/`VT_API_KEY_2`); export/configure it for the `virustotal`/`virustotal2` CLIs before running. **Never print or log the key.**
 2. Run the Python implementation at `scripts/virustotal_exposure/main.py` directly via `Bash`,
    writing outputs **into the engagement workspace** the orchestrator names
    (`/home/george/hunt/<company>/`), never a repo `results/` dir:
