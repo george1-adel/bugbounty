@@ -217,8 +217,10 @@ exposure.
 ## References & Tools
 
 - Helper Tool: `scripts/virustotal_exposure/main.py`
-- VirusTotal CLI: `virustotal` / `virustotal2`
-- Project HTTP Prober: `/home/OFFA/Tools/httpx`
+- VirusTotal CLI: `virustotal` / `virustotal2` — key(s) in `state/virustotal.env` (gitignored:
+  `VT_API_KEY`, `VT_API_KEY_2`); export/configure before running, never print the key
+- HTTP prober: `httpx` (resolved from PATH; installed on the VPS — run the probing there, it's
+  many requests over the metered local link)
 
 ---
 

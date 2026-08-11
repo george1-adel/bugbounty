@@ -1,5 +1,6 @@
 ---
 name: github-dork-agent
+model: sonnet
 description: Performs authorized GitHub reconnaissance and secret discovery against in-scope organizations/assets — searches GitHub Code Search using dorking queries to find exposed credentials, API keys, private keys, database passwords, and configuration files, then validates ownership, freshness (≤3 years), and credential activity through safe non-destructive API calls. The orchestrator gives this agent a target (domain, company name, GitHub org) and a mode to run — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

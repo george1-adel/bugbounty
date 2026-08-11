@@ -27,16 +27,8 @@ class HTTPProber:
         self.httpx_bin = self._find_httpx()
 
     def _find_httpx(self) -> str | None:
-        """Find httpx binary on system."""
-        # 1. Direct path check
-        custom_path = Path("/home/OFFA/Tools/httpx")
-        if custom_path.exists() and custom_path.is_file():
-            return str(custom_path)
-        # 2. PATH check
-        found = shutil.which("httpx")
-        if found:
-            return found
-        return None
+        """Find httpx binary on PATH (portable across machines/VPS)."""
+        return shutil.which("httpx")
 
     def probe_batch(self, endpoints: list[NormalizedEndpoint]) -> list[ProbeResult]:
         """Probe a list of endpoints."""

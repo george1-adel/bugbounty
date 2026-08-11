@@ -1,0 +1,27 @@
+# Purpose -> SecLists path (SecLists is on the VPS at ~/SecLists; not committed here — 2.5GB).
+# fuzz-agent runs on the VPS and references these paths directly.
+
+# --- directories / files ---
+dirs-small      ~/SecLists/Discovery/Web-Content/raft-small-directories.txt
+dirs-medium     ~/SecLists/Discovery/Web-Content/raft-medium-directories.txt
+dirs-large      ~/SecLists/Discovery/Web-Content/raft-large-directories.txt
+files-medium    ~/SecLists/Discovery/Web-Content/raft-medium-files.txt
+common          ~/SecLists/Discovery/Web-Content/common.txt
+dirlist-medium  ~/SecLists/Discovery/Web-Content/directory-list-2.3-medium.txt
+
+# --- API ---
+api-endpoints   ~/SecLists/Discovery/Web-Content/api/api-endpoints.txt
+api-objects     ~/SecLists/Discovery/Web-Content/api/objects.txt
+# kiterunner:    kr scan <url> -A apiroutes -x 20
+
+# --- backups / secrets ---
+backup-files    ~/SecLists/Discovery/Web-Content/backup-files.txt
+# extensions:    bak,old,~,zip,tar.gz,sql,swp,inc,config   + probe /.git/ /.env /.svn/
+
+# --- virtual hosts (fuzz into Host: header) ---
+vhosts-20k      ~/SecLists/Discovery/DNS/subdomains-top1million-20000.txt
+vhosts-110k     ~/SecLists/Discovery/DNS/subdomains-top1million-110000.txt
+
+# --- parameters ---
+params-burp     ~/SecLists/Discovery/Web-Content/burp-parameter-names.txt
+# or: arjun -u <url> (built-in list)

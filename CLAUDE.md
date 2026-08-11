@@ -196,6 +196,32 @@ WebSearch tool (or Google CSE API if keyed). Passive → local, no VPS. URL hits
 `s3_buckets` dork category) — like S3 references recon spots in HTTP/JS — route to `cloud-storage-agent`
 (`knowledge-base/vulnerabilities/cloud_storage_misconfig/`) once you confirm the bucket is in-scope.
 
+**GitHub secret discovery + VirusTotal exposure run every engagement (passive OSINT).** Spawn
+`github-dork-agent` for the target's company/org/domain — it searches GitHub Code Search for exposed
+credentials/keys/configs, validating ownership/freshness before reporting (needs GitHub tokens in
+`state/github_tokens.env`, gitignored). Spawn `virustotal-exposure-agent` on the domain/subdomain
+list — it pulls historical URLs from VirusTotal, probes them with `httpx` (on the VPS), and ranks
+exposures. Both are passive/OSINT, orchestrator-spawned (never by another agent); their URL finds fold
+into `endpoints.md` and their secret/exposure hits come back as candidates for validation. See
+`knowledge-base/reconnaissance/github_dorking/README.md` and `.../virustotal_exposure/README.md`.
+
+### Content-discovery fuzzing (`fuzz-agent`) — when to launch
+
+Spawn `fuzz-agent` **after recon has produced the live hosts + `endpoints.md` + the tech
+fingerprint** (it needs targets *and* criteria), and **before deep class testing** — its discovered
+paths fold into `endpoints.md` and expand every other tester's surface, so running it early pays off.
+It brute-forces hidden directories/files/parameters/virtual-hosts/backups/API-routes on the
+**prioritized live hosts**, driven by **criteria you set**: tech-matched extensions (PHP→`php,bak`,
+ASP.NET→`aspx,config`, …), wordlist tier (`raft-small`→escalate), and host type (web → dirs/files;
+API → api lists + `kr`; vhost → `Host:` fuzz). Rules:
+- **Always dispatch with specific hosts + criteria** — never an open-ended "fuzz everything."
+- **Heavy → VPS, low-and-slow, in-scope only**; respect the engagement's rate/no-DoS rules.
+- On **large targets**, fuzz within the current **100-host batch** on the prioritized hosts, not the
+  whole pool.
+- Discovered paths → `endpoints.md`; interesting hits (exposed configs/backups/`.git`, panels, 403
+  paths) come back as candidates to route (info-disclosure / auth / `bfla-agent` / API testers).
+See `knowledge-base/reconnaissance/fuzzing/README.md`.
+
 ## Large targets — batched dispatch (100 at a time)
 
 A big asset list (a thousand-plus subdomains, up to 100k) must **never** be fed whole into the
@@ -284,8 +310,10 @@ finding get "reported" by simply mentioning it in a summary — it isn't filed u
 Sub-agent types live in `.claude/agents/` — one per vulnerability class (`sqli-agent`,
 `xss-agent`, `ssrf-agent`, `idor-agent`, ...), plus `recon-agent`, `subdomain-enum-agent`,
 `shodan-agent`, `validator-agent`, `reporter-agent`, the generic `technology-agent` (see "Technology-based dispatch" below),
-`tips-agent` (applies the user's curated tips collection — see "Tips" below), and `dorks-agent`
-(dedicated Google-dorking + leak hunting). Each
+`tips-agent` (applies the user's curated tips collection — see "Tips" below), `dorks-agent`
+(dedicated Google-dorking + leak hunting), `github-dork-agent` (GitHub secret discovery),
+`virustotal-exposure-agent` (VirusTotal passive endpoint/exposure OSINT), and `fuzz-agent`
+(content-discovery / fuzzing — see "Content-discovery fuzzing" below). Each
 tester's own file documents exactly what it covers and which `knowledge-base/vulnerabilities/<class>/`
 directory it will load — check there if you're unsure which specialist fits a given surface.
 
@@ -434,6 +462,12 @@ operation shapes recon found:
 Recon *detects and flags* GraphQL; it never tests it. The tester reads the GraphQL reference for the
 transport-specific mechanics (per-operation testing, introspection, argument over-fetch, aliases/
 batching, DoS). The same "transport, not a class" logic applies to any future protocol reference.
+
+Likewise **`knowledge-base/methodology/parameter_pollution.md`** (HTTP Parameter Pollution / SSPP /
+JSON injection) is a shared **technique** reference, not a class and not an agent — when a parameter
+surface is in play, point the access-control (`idor-agent`/`bfla-agent`), injection (`sqli-agent`),
+auth-family, and `business-logic-agent` at it in their task, and route whatever it uncovers to the
+matching class.
 
 Rules for spawning:
 - **Scope each task narrowly and concretely.** Name the exact endpoint(s), parameter(s), or code
