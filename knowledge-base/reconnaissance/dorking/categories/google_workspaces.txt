@@ -1,0 +1,12 @@
+# Category: Google Workspace / hosted-doc exposure. Source: user tips (Google Services Hunting).
+# Google-hosted org resources at /a/<domain>/ can leak: groups (emails/creds), sheets (PII/edit),
+# drive (backups/PII). {DOMAIN} = the target's domain. Run via WebSearch / Google CSE / UrlScan.
+# Providers to iterate: sites, docs, groups, drive, mail, spreadsheets, spreadsheets0-8 . google.com
+site:sites.google.com/a/ inurl:/a/{DOMAIN}
+site:docs.google.com/a/ inurl:/a/{DOMAIN}
+site:groups.google.com/a/ inurl:/a/{DOMAIN}
+site:drive.google.com/a/ inurl:/a/{DOMAIN}
+site:spreadsheets.google.com/a/ inurl:/a/{DOMAIN}
+# broad (any org): site:sites.google.com/a/ "inurl:/a/"
+# UrlScan:  page.url:"sites.google.com/a/{DOMAIN}"   page.url:"docs.google.com/a/{DOMAIN}"
+# Web Archive: https://web.archive.org/cdx/search/cdx?url=*.docs.google.com/a/{DOMAIN}/&fl=original&collapse=urlkey

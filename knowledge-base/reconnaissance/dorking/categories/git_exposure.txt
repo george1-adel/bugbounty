@@ -1,0 +1,7 @@
+# Category: exposed .git (and VCS) directories. Source: user tips. Run via WebSearch/Google CSE,
+# scoped to the target. An exposed .git often lets you reconstruct source + secrets.
+(intext:"index of /.git") ("parent directory") {COMPANY}
+site:{DOMAIN} intitle:"index of" ".git"
+site:{DOMAIN} inurl:.git
+intitle:"index of" ".git/config" site:{DOMAIN}
+site:{DOMAIN} intitle:"index of" ".svn"
