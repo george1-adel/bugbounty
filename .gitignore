@@ -13,6 +13,11 @@ state/browser_auth.json
 # standing across engagements (not per-engagement like the files above). Never commit.
 state/gmail_credentials.md
 
+# Per-engagement recon artifacts (real target subdomains/endpoints/paths). Working state only —
+# never version-controlled. (state/COVERAGE.md is intentionally tracked as cross-session memory.)
+state/attack-surface/
+state/recon/
+
 # Raw source drops staged at repo root for building a knowledge skill (e.g. Angular-test.txt,
 # next-js-test.txt, subdomain-test.md). We translate these into the skill and do NOT store the raw
 # source in the repo.
