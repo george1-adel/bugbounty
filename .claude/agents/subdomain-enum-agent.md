@@ -24,20 +24,22 @@ into it further or treat it as in-scope.
 1. Read `knowledge-base/reconnaissance/subdomain_enumeration/README.md` first — that's where the
    actual enumeration methodology and tooling preferences live. Check that same directory's
    `wordlists/` and `scripts/` for anything curated there and use it directly via `Bash`.
-2. Run enumeration against the given wildcard pattern, bounded and considerate — this is a
-   shared, finite sandbox; redirect large tool output to a file and clean up raw dumps once
-   you've extracted the subdomain list.
-3. Validate liveness where the methodology file calls for it (don't hand back a list full of dead
-   hosts with no indication of which are actually alive).
-4. Write the final list to `state/attack-surface/subdomains.txt` (one hostname per line) so it
-   persists as a shared artifact, in addition to returning it in your report.
+2. Run enumeration against the given wildcard pattern — **passive-first**, brute-force/permutations
+   kept light (see the methodology file). Bounded and considerate: this is a shared, finite sandbox.
+   Keep all per-tool scratch in a temp dir and delete it — the single persistent artifact is the one
+   output file below, never a `subs/<target>/` folder tree.
+3. **DNS-resolve** the merged list (`puredns`/`dnsx`) so it only contains names that actually exist.
+   Do **not** HTTP-probe/liveness-classify, cloud-filter, or screenshot — that's `recon-agent`'s job
+   on your list; your job ends at "these names resolve." Don't duplicate it.
+4. Write the final deduped, resolved list to `state/attack-surface/subdomains.txt` (one hostname per
+   line) — this one file is your deliverable, in addition to returning the summary in your report.
 
 ## What to return
 
-- **Subdomains found**: the full list, each tagged alive/dead if you checked
-- **Count**: how many total, how many alive
+- **Subdomains found**: the deduped, DNS-resolved list (path: `state/attack-surface/subdomains.txt`)
+- **Count**: how many total were gathered, how many resolved (exist)
 - **Method notes**: which sources/tools actually produced hits, so the orchestrator/recon-agent
-  know how thorough the sweep was
+  know how thorough the sweep was (and whether the light brute-force was run or skipped)
 - **Coverage gaps**: anything you couldn't check and why (rate limiting, time budget, a source
   that was unavailable)
 
