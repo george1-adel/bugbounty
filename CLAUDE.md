@@ -333,6 +333,12 @@ the concrete login/session/API surface it mapped:
   API behind it. Point these (and `mass-assignment-agent`) at `knowledge-base/protocols/api/README.md`
   for API-specific recon and techniques (method/content-type tampering, mass assignment, HPP,
   AuthN≠AuthZ / tRPC, SOAP/CXF).
+- **Open redirect** — `open-redirect-agent`: redirect / return-URL sinks are near-universal
+  (`login?next=`/logout/SSO `returnTo`/`redirect_uri`/`continue`, plus DOM redirectors in the SPA
+  bundle), so dispatch it by default on every main application — point it at the redirect params and
+  any client-side sinks recon flagged in `endpoints.md`. Its real value is the **chain** (OAuth
+  `redirect_uri` → code/token leak → ATO, and SSRF-filter bypass), so when recon maps an SSO/OAuth
+  flow, say so in the task and have it coordinate with `oauth-agent`.
 
 Scope each to the exact endpoints recon actually found (the login/reset/OTP endpoints, the API
 routes in `endpoints.md`). Only skip one if the surface genuinely isn't there — a pure static site
