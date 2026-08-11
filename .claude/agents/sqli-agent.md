@@ -25,13 +25,21 @@ testing it unprompted.
    standard, false-positive traps. Apply it as written; this agent definition intentionally
    contains no SQLi technique content of its own so there's exactly one place the methodology is
    maintained.
-2. Check `knowledge-base/vulnerabilities/sql_injection/wordlists/`,
-   `.../payloads/`, and `.../scripts/` for anything curated there and use it directly via `Bash`
-   instead of improvising payloads from memory.
-3. Apply the methodology to each surface named in your task, using real tooling
-   (scripts/sqlmap/ffuf/etc. as appropriate) rather than hand-iterating one payload at a time.
-
-4. You also have the `agent-browser` skill available — use it for in-browser confirmation (real DOM/session behavior, UI-level access control, multi-step authenticated flows) when a plain HTTP request isn't enough to prove a finding.
+2. Then `Read knowledge-base/methodology/agent_tooling.md` — you have **no Burp**. `sqlmap` (and
+   `Atlas` for `--tamper` suggestions) are installed on the **VPS**; OOB exfil uses `interactsh`.
+3. Check `knowledge-base/vulnerabilities/sql_injection/payloads/` (entry-detection, sleep,
+   backend-fingerprint, union-extract, auth-bypass, insert, waf-bypass, oob) and `.../wordlists/` and
+   use them directly via `Bash` instead of improvising from memory.
+4. **Understand the injection manually first** — context/escape, back-end DBMS, and which technique
+   fits (union / error / boolean-blind / error-blind / time-blind / stacked / OOB) — **then** let
+   `sqlmap` do the tedious extraction (`-r request.txt --batch`, tampers for WAFs). Don't fire sqlmap
+   blindly. **Heavy dumping + sqlmap run on the VPS, low-and-slow.** Also watch the **identifier/
+   structure** injections (`ORDER BY`/sort param, `SELECT`-list, filter→SQL) where prepared statements
+   don't help.
+5. **Prove impact benignly** — extract a harmless marker (`version()`, `current_database()`, one
+   non-sensitive row). Never `DROP`/`DELETE`/`UPDATE` real data or mass-dump PII; second-order/insert
+   attacks that modify data need explicit go-ahead.
+6. You also have the `agent-browser` skill available — use it for in-browser confirmation when a plain HTTP request isn't enough to prove a finding.
 
 ## What to return
 

