@@ -11,3 +11,6 @@
 /v2/graphql
 /query
 /index.php?graphql
+/playground
+/altair
+# ALSO check non-production subdomains (staging./dev./test./stg./tst.) — introspection often left ON there.

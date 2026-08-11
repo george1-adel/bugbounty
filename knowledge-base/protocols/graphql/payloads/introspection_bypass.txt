@@ -19,3 +19,12 @@ file:* mutation
 ## Reconstruct from errors (tools) — run on the VPS
 # clairvoyance -o schema.json https://target/graphql -w wordlist.txt
 # InQL error-based bruteforcer; graphw00f for engine fingerprint
+
+## __type canary (WAF blocks __schema but not other meta-fields)
+{ __type(name:"Query"){ name } }
+## type-stuffing (guess UpperCamelCase type names) + field-stuffing (guess sensitive fields)
+{ __type(name:"PasteObject"){ name fields{ name } } }
+# field-stuff into a selection set: password ssn sin apiKey token emailAddress
+## verbose errors:  /graphql?debug=1
+## wordlist: cewl http://target/  (merge with clairvoyance ~30k list); hunt non-prod subdomains
+##   staging./dev./test./stg./tst. across /graphql /v1/graphql /graphiql /playground
