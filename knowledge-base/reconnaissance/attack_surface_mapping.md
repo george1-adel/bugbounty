@@ -211,6 +211,29 @@ When the target exposes an API (it almost always does), also apply the API recon
 (CLI is keyed on this machine) for API hosts, Wayback for zombie/old-version APIs, and mining JS for
 endpoints+parameter names. Feed anything found into `endpoints.md`.
 
+### Google / OSINT dorking
+
+Dorking surfaces exposed files, API docs, panels, error leaks, and forgotten hosts that crawling
+misses. **Never scrape `google.com` directly — that trips Google's CAPTCHA/anti-bot, a hard line we
+don't cross.** Run dorks through a real search interface instead:
+
+- **Now (default): the `WebSearch` tool.** For each template in `dorks.txt`, substitute `{DOMAIN}`
+  with the in-scope target, run it via `WebSearch`, and collect the result URLs. Operators
+  (`site:`/`inurl:`/`filetype:`) are honored best-effort. Fold discovered URLs into `endpoints.md`
+  and flag the high-value hits (exposed `.env`/config, API docs, directory listings, secret-y files).
+- **Better (when a key is set): Google Custom Search JSON API.** If `state/google_cse.md` holds an
+  API key + CX (a Programmable Search Engine set to "search the entire web"), call it instead — more
+  reliable operators, ~100 free queries/day:
+  ```bash
+  # $GKEY / $GCX from state/google_cse.md (gitignored); URL-encode the dork query
+  q=$(python3 -c 'import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))' "site:${TARGET} filetype:env")
+  curl -s "https://www.googleapis.com/customsearch/v1?key=$GKEY&cx=$GCX&q=$q" | jq -r '.items[]?.link'
+  ```
+
+Dorking is **passive** (you query a search engine, not the target) → runs locally, no VPS. Vet hits
+before trusting them (cached/old results, out-of-scope hosts). GitHub dorking for secrets is separate
+— GitHub code search + `trufflehog` (see `../protocols/api/README.md`).
+
 ### JavaScript analysis (high-yield — a distinct source of endpoints, secrets, and request shapes)
 
 The JS bundles are a treasure map. Three things to pull from them:

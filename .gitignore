@@ -18,6 +18,10 @@ state/gmail_credentials.md
 state/vps.md
 *.pem
 
+# Google Custom Search API key + CX for dorking (optional upgrade over the WebSearch tool). Standing
+# credential — never commit.
+state/google_cse.md
+
 # Per-engagement recon artifacts (real target subdomains/endpoints/paths). Working state only —
 # never version-controlled. (state/COVERAGE.md is intentionally tracked as cross-session memory.)
 state/attack-surface/
