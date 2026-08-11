@@ -272,8 +272,8 @@ finding get "reported" by simply mentioning it in a summary — it isn't filed u
 
 Sub-agent types live in `.claude/agents/` — one per vulnerability class (`sqli-agent`,
 `xss-agent`, `ssrf-agent`, `idor-agent`, ...), plus `recon-agent`, `subdomain-enum-agent`,
-`shodan-agent`, `validator-agent`, `reporter-agent`, and the generic `technology-agent` (see
-"Technology-based dispatch" below). Each
+`shodan-agent`, `validator-agent`, `reporter-agent`, the generic `technology-agent` (see "Technology-based dispatch" below), and
+`tips-agent` (applies the user's curated tips collection — see "Tips" below). Each
 tester's own file documents exactly what it covers and which `knowledge-base/vulnerabilities/<class>/`
 directory it will load — check there if you're unsure which specialist fits a given surface.
 
@@ -395,6 +395,15 @@ the generic **`technology-agent`**, and the trigger is recon's **Technology Fing
   correlation, and it will report back that the technology needs a knowledge file) — but don't
   expect deep tech-specific testing until that folder is populated. Adding one is a copy of
   `knowledge-base/technologies/TEMPLATE/`.
+
+### Tips (every engagement)
+
+Spawn **`tips-agent`** for every target, after `endpoints.md` exists — it reads the user's running
+tips collection (`knowledge-base/tips/README.md`) and tries the applicable ones against the mapped
+surface (the quick tricks that don't belong to a single vuln class). It applies only the tips whose
+trigger is present, reports which it tried/skipped, and hands any hit back as a candidate for
+validation. If the tips file is empty, it just reports that — harmless. Skip it only if there is no
+mapped surface yet.
 
 Rules for spawning:
 - **Scope each task narrowly and concretely.** Name the exact endpoint(s), parameter(s), or code
