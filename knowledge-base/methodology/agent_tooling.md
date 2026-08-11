@@ -45,15 +45,21 @@ instead. This applies to **all** agents.
 diffing a few requests, editing files, analysis. Rule of thumb: **more than a few dozen requests,
 or a wordlist involved → VPS.**
 
-**How** (connection details in `state/vps.md`, gitignored — read it for the exact key/host):
+**How** (connection details in `state/vps.md`, gitignored — read it for the exact key/host). The
+toolchain is installed in `~/go/bin` on the VPS, which is **not** on the default non-interactive SSH
+PATH — so **always prepend it** (and prepend it *first*, so `httpx` resolves to ProjectDiscovery's,
+not the Python `httpx` shadow in `~/.local/bin`):
 ```bash
 KEY=/home/george/Downloads/bugbounty.pem; VPS=ubuntu@13.60.179.191
-ssh -i "$KEY" "$VPS" 'ffuf -w wl.txt -u https://target/FUZZ -o out.json'   # run heavy work there
+R='export PATH=$HOME/go/bin:$PATH'                                          # go/bin FIRST
+ssh -i "$KEY" "$VPS" "$R; ffuf -w wl.txt -u https://target/FUZZ -o out.json"  # run heavy work there
 scp -i "$KEY" "$VPS":~/out.json ./                                          # pull results back to analyze
 ```
-Run the tool on the VPS, write its output to a file there, pull the file back, and reason over it
-locally. If the VPS is unreachable, that's a **blocker** to report to the orchestrator (same as a
-CAPTCHA) — don't silently fall back to hammering the local link.
+Installed there: `subfinder httpx dnsx puredns shuffledns massdns ffuf nuclei katana gau gotator
+amass assetfinder findomain gospider unfurl anew cero waybackurls` (+ `arjun` via pip). Run the tool
+on the VPS, write its output to a file there, pull the file back, and reason over it locally. If the
+VPS is unreachable, that's a **blocker** to report to the orchestrator (same as a CAPTCHA) — don't
+silently fall back to hammering the local link.
 
 ## Autorize → `scripts/autorize.py` (you operate it — no human sets the rules)
 
