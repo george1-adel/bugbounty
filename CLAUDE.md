@@ -158,6 +158,16 @@ Step 3: final aggregated summary for the user
 Use the `AskUserQuestion` tool (or a direct question, whichever fits) for both checkpoints — don't
 just announce you're proceeding and continue on. Actually wait for the answer.
 
+**Shodan recon runs every engagement.** Alongside Step 1, spawn `shodan-agent` for the target org —
+orchestrator-spawned like `subdomain-enum-agent`, never by another agent. It pulls **all** in-scope
+IPs from Shodan (`ssl:"<org>" 200`), classifies them by technology via facet analysis, then extracts
+vulns: nuclei CVE templates matched to each identified product (run on the VPS), plus manual
+analysis of the non-product IPs for data leaks/exposures. Its technology breakdown also feeds
+`technology-agent` dispatch, and its candidate findings (CVE hits, leaks) go through
+validation/reporting like any other. This targeted, tech-matched CVE scan is *not* the broad
+template blast forbidden for large subdomain scopes — it's bounded to Shodan-identified in-scope
+products. See `knowledge-base/reconnaissance/shodan_recon/README.md`.
+
 ## Large targets — batched dispatch (100 at a time)
 
 A big asset list (a thousand-plus subdomains, up to 100k) must **never** be fed whole into the
@@ -244,8 +254,9 @@ finding get "reported" by simply mentioning it in a summary — it isn't filed u
 ## Choosing which specialist to spawn
 
 Sub-agent types live in `.claude/agents/` — one per vulnerability class (`sqli-agent`,
-`xss-agent`, `ssrf-agent`, `idor-agent`, ...), plus `recon-agent`, `validator-agent`,
-`reporter-agent`, and the generic `technology-agent` (see "Technology-based dispatch" below). Each
+`xss-agent`, `ssrf-agent`, `idor-agent`, ...), plus `recon-agent`, `subdomain-enum-agent`,
+`shodan-agent`, `validator-agent`, `reporter-agent`, and the generic `technology-agent` (see
+"Technology-based dispatch" below). Each
 tester's own file documents exactly what it covers and which `knowledge-base/vulnerabilities/<class>/`
 directory it will load — check there if you're unsure which specialist fits a given surface.
 
