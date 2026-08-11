@@ -1,0 +1,9 @@
+# Apache built-in info-leak handlers to probe (black-box). Source: HackTricks.
+/server-status
+/server-status?auto
+/server-info
+/server-info?config
+/server-info?list
+/server-info?server
+/server-info?providers
+/balancer-manager

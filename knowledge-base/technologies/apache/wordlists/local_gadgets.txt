@@ -1,0 +1,14 @@
+# Local "gadget" files under /usr/share (Debian/Ubuntu allow Require all granted there) — reachable
+# via a file-read / handler-confusion primitive. Source: HackTricks (Orange Tsai). Purpose in comment.
+/usr/share/doc/websocketd/examples/php/dump-env.php        # info disclosure (env vars)
+/usr/share/nginx/html/                                     # info disclosure (web.xml etc.)
+/usr/share/jetty9/etc/
+/usr/share/jetty9/webapps/
+/usr/share/libreoffice/help/help.html                      # XSS (help lang switch)
+/usr/share/doc/libphp-jpgraph-examples/examples/show-source.php   # LFI
+/usr/share/javascript/jquery-jfeed/proxy.php               # LFI
+/usr/share/moodle/mod/assignment/type/wims/getcsv.php      # LFI
+/usr/share/php/magpierss/scripts/magpie_debug.php          # SSRF
+/usr/local/lib/php/pearcmd.php                             # RCE gadget (via PHP-FPM handler confusion)
+# symlink jailbreaks: /usr/share/cacti/site -> /var/log/cacti ; /usr/share/solr/{data,conf} ;
+#                     /usr/share/mediawiki/config ; /usr/share/simplesamlphp/config
