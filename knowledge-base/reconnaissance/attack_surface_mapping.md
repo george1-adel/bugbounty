@@ -251,6 +251,19 @@ The JS bundles are a treasure map. Three things to pull from them:
 Prefer manual reading for the high-value parts (endpoints, secrets); automate the sweep, but don't
 rely on automation alone — the manual pass is where the good finds are.
 
+**JS-mining toolchain (the agent-executable "JS Miner" equivalent — no Burp).** Gather every JS file
+with `subjs` (or `katana -jc`), then run **`jsluice`** — it extracts URLs, paths, **and** secrets
+from JS in one pass, the closest single tool to the JS Miner BApp. For deeper secret hunting add
+**`trufflehog`** (filesystem/URL modes, verified secrets) and **`nuclei -t http/exposures`**. Fold
+discovered endpoints into `endpoints.md`; route vetted secrets/leaks back to the orchestrator as
+candidates. These fetch/scan many files → run on the **VPS** (all installed there). Example:
+```bash
+subjs -i hosts.txt | anew jsfiles.txt              # collect JS URLs
+cat jsfiles.txt | while read u; do curl -s "$u" | jsluice urls -R "$u"; done | anew js_endpoints.txt
+cat jsfiles.txt | while read u; do curl -s "$u" | jsluice secrets; done | anew js_secrets.txt
+trufflehog filesystem ./downloaded_js/ --only-verified                     # or: trufflehog github ...
+```
+
 [Your own additions — crawling depth/bounds, API-spec discovery, parameter mining with `arjun`
 (see `../methodology/agent_tooling.md`).]
 
