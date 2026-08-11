@@ -75,7 +75,8 @@ run a broad template scanner across the whole thing (impractical at scale — th
   archived/forgotten endpoints via the **Wayback Machine** and `gau`/`waybackurls` (a 404 today
   was often a live path yesterday), **API** surfaces sitting behind a 403, virtual-host / access
   differences, and takeover-adjacent dangling responses. Include a deliberate slice of these in
-  every batch rather than discarding them.
+  every batch rather than discarding them. For hosts/paths that answer **403/401**, try the bypass
+  techniques in `../methodology/403_401_bypass.md` (`byp4xx`) before writing them off.
 
 ## Asset Discovery
 

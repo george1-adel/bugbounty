@@ -58,7 +58,8 @@ scp -i "$KEY" "$VPS":~/out.json ./                                          # pu
 Installed there: `subfinder httpx dnsx puredns shuffledns massdns ffuf nuclei katana gau gotator
 amass assetfinder findomain gospider unfurl anew cero waybackurls hakrawler qsreplace gf` (+ gf
 patterns in `~/.gf`), the XSS reflection pipeline `Gxss kxss dalfox`, the JS-mining stack `jsluice subjs trufflehog` (the
-JS-Miner equivalent), and `arjun uro` via pip. Run the tool
+JS-Miner equivalent), `byp4xx` (403/401 bypasser) + `~/tools-bypass403/bypass-403.sh`, and
+`arjun uro` via pip. Run the tool
 on the VPS, write its output to a file there, pull the file back, and reason over it locally. If the
 VPS is unreachable, that's a **blocker** to report to the orchestrator (same as a CAPTCHA) — don't
 silently fall back to hammering the local link.
@@ -238,6 +239,14 @@ reflection-detection idea through MCP; the rest stays manual.
 `arjun -u <url> -m POST` finds parameters the endpoint silently honors — the same hidden-param
 surface Param Miner finds. Directly relevant to the transcript's "add extra GraphQL arguments /
 mass-assignment fields" technique.
+
+## 403 Bypasser (Burp ext) → byp4xx
+
+Hit a `403/401` on a host or path? The agent-executable replacement for Burp's "403 Bypasser" is
+**`byp4xx`** (on the VPS) — it sweeps verb/method fuzzing, bypass/IP-spoof headers, and path mutations
+in one run: `byp4xx https://target/admin/console`. Full technique list (headers, path tricks, API
+version downgrades, param pollution, protocol, brute) in `403_401_bypass.md`. A real bypass is a
+broken-access-control finding *and* unlocks surface for other specialists.
 
 ## Collaborator (OOB) → interactsh
 
