@@ -108,7 +108,7 @@ so you don't burn time where it's already been researched to death:
   browser" / fingerprint the page) and spend your time on the **custom** ones.
 - **The one third-party angle that IS for us:** a **CSP-allowed external host**. If `script-src`
   trusts a third-party host that has a **dangling CNAME / is takeoverable**, you can host your payload
-  there and execute *within* the CSP — a real, high-value path (cross-ref `../subdomain_takeover/`).
+  there and execute *within* the CSP — a real, high-value path (a subdomain takeover in its own right).
 
 Bottom line: **your bugs are in the custom code; third-party is CVE research** — note it, route it to
 `dependency-agent`, and move on, unless it's the CSP-allowed-host takeover angle.

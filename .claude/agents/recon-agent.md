@@ -105,10 +105,11 @@ your head. Three jobs:
    - **"Cloud" means redundant infra/CDN edges — NOT "anything hosted on AWS/GCP/Azure."** Most
      real apps are cloud-hosted; keep a distinct application origin even if it resolves to a cloud
      IP. Only collapse the generic/edge/duplicate infrastructure hostnames.
-   - **The cloud bucket is exactly where `subdomain_takeover` lives** (dangling CNAMEs to
+   - **The cloud bucket is exactly where subdomain takeovers live** (dangling CNAMEs to
      deprovisioned cloud resources). Before setting `cloud_infra.txt` aside, run a takeover check
-     over its CNAMEs and hand any dangling/claimable candidates to the orchestrator as
-     `subdomain-takeover` leads. Filtering the bulk ≠ discarding the takeover surface.
+     over its CNAMEs and hand any dangling/claimable candidates to the orchestrator as leads —
+     flagged as unclaimed, since no specialist exists to confirm them. Filtering the bulk ≠
+     discarding the takeover surface.
    What remains after this is the **real application surface** — that's what feeds the batches.
 3. **Emit a prioritized 100-host batch when the orchestrator asks.** By default 70/30:
    ~70 `200`-hosts that are actually worth testing — **drop the useless ones** (third-party,

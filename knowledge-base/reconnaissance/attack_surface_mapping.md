@@ -58,10 +58,9 @@ run a broad template scanner across the whole thing (impractical at scale — th
    - **"Cloud" = redundant infra / CDN edges, not "anything cloud-hosted."** Almost every real app
      is cloud-hosted — keep a distinct application origin even on a cloud IP; only collapse the
      generic/edge/duplicate infrastructure hostnames.
-   - **The cloud bucket is where `subdomain_takeover` lives** — dangling CNAMEs to deprovisioned
-     cloud resources. Run a takeover check over its CNAMEs and route candidates to the
-     `subdomain_takeover` specialist *before* setting the bulk aside. Filtering ≠ discarding the
-     takeover surface.
+   - **The cloud bucket is where subdomain takeovers live** — dangling CNAMEs to deprovisioned
+     cloud resources. Run a takeover check over its CNAMEs and surface candidates as leads *before*
+     setting the bulk aside. Filtering ≠ discarding the takeover surface.
 3. The orchestrator then works the remaining application surface in **prioritized 100-host
    batches** (default 70/30 — see its `CLAUDE.md`). You emit each batch on request and run the
    per-host recon below on the batch only.

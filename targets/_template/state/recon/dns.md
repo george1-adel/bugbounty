@@ -16,7 +16,7 @@
 |---|---|---|---|---|---|---|
 | | | | | | | |
 
-A takeover candidate goes to `subdomain-takeover-agent`, and only if the host is **in scope** —
+A takeover candidate is a lead for the orchestrator to raise, and only if the host is **in scope** —
 `SCOPE.md` first. Programs commonly pay a flat rate for these and require a full PoC; a dangling
 CNAME with no claim demonstrated is usually non-qualifying.
 

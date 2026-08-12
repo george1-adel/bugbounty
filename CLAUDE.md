@@ -311,9 +311,10 @@ bucket and a non-`200` bucket), **and filters out the cloud-infrastructure bulk*
 corporate scope ~70–80% of subdomains are CDN edges / generic cloud endpoints / provider-managed
 DNS, not distinct apps. That bulk is set aside so batches come from the *real application surface*,
 with two safeguards recon applies: it keeps distinct app origins even when cloud-hosted (it only
-collapses redundant infra), and it sweeps the cloud bucket for `subdomain_takeover` (dangling
-CNAMEs) *before* setting it aside — routing any takeover candidates to you as leads (dispatch
-`subdomain-takeover-agent` to confirm and claim them). Recon returns
+collapses redundant infra), and it sweeps the cloud bucket for dangling CNAMEs
+*before* setting it aside — surfacing any subdomain-takeover candidates to you as leads. There is
+no takeover specialist to dispatch (no knowledge file exists for the class yet), so treat those
+leads as something to raise with the user, not to route onward. Recon returns
 you the **counts and the classified files**, not the raw thousands.
 
 **2. You hold the master pool. Nobody else does.** The full classified pool and the running
