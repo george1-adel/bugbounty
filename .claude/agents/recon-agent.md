@@ -38,7 +38,9 @@ method in the "Building `endpoints.md`" section of the methodology file.
 **The human-eyes pass is mandatory, not optional.** Crawlers and JS miss endpoints that only fire
 after a real click. Drive the app through `agent-browser` the way a user would: click every button
 and exercise every function you can reach, screenshot each distinct state, and harvest the requests
-each click fires (via Caido) into `endpoints.md`. Do this at the highest privilege first. See the
+each click fires into `endpoints.md` — launch the browser through Burp
+(`agent-browser --proxy http://127.0.0.1:8080 --ignore-https-errors`) so every click's request is
+captured in Burp's Proxy history instead of vanishing. Do this at the highest privilege first. See the
 "human-eyes pass" section of the methodology file.
 
 **Fingerprint the technology stack FIRST — before anything else on the target.** The very first
@@ -54,8 +56,10 @@ gets pointed at it right away. Then continue with auth bootstrap and mapping bel
 
 **Authentication bootstrap comes before crawling, whenever the target has a login.** Use the
 `agent-browser` skill to actually log in through a real browser (never a hand-built HTTP login).
-Its traffic is already routed through Caido automatically, so the login lands in Caido's shared
-capture for any agent with Caido tool access. Then persist the session explicitly so agents
+**Launch it through Burp** — `agent-browser --proxy http://127.0.0.1:8080 --ignore-https-errors
+--headed` — so the login lands in Burp's Proxy history, readable by any agent via
+`get_proxy_http_history_regex` and visible to the operator. Nothing proxies the browser for you.
+Then persist the session explicitly so agents
 without a live browser can use it too:
 1. `agent-browser state save state/browser_auth.json` (cookies + localStorage)
 2. Fill in `state/session.md` with the literal `Cookie:` header value, any bearer/auth headers,

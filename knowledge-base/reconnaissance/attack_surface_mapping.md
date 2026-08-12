@@ -299,10 +299,16 @@ proxy itself *is* the shared session store; there's no separate "session file" i
 Our agents are separate, isolated invocations without that shared live process, so we make the
 equivalent explicit instead of relying on it being implicit:
 
-1. **Log in via `agent-browser`.** Its traffic is already routed through Caido automatically (no
-   `--proxy` flag needed) — so the login request/response, including `Set-Cookie` headers, lands
-   in Caido's shared capture exactly the way it would in Strix. Any agent with Caido tool access
-   can see it there via Caido's request history without needing anything else.
+1. **Log in via `agent-browser`, launched through the Burp proxy.** Nothing routes the browser
+   automatically — you must pass the flags yourself, every time:
+   ```bash
+   agent-browser --proxy http://127.0.0.1:8080 --ignore-https-errors --headed <command>
+   ```
+   That puts the login request/response, including `Set-Cookie` headers, into Burp's **Proxy
+   history**, where any agent can pull it with `get_proxy_http_history_regex` and the operator can
+   watch it live. `--ignore-https-errors` is what avoids needing Burp's CA in the browser's trust
+   store. Omit the flags and the traffic goes straight out, captured nowhere — the browsing pass
+   still "works", it just silently produces no reusable history.
 2. **Also persist the session explicitly**, because not every agent will be driving
    `agent-browser` itself — most tester agents make direct `curl`/Python requests for speed, and
    those have no live browser to inherit cookies from:

@@ -36,7 +36,8 @@ endpoint the task didn't mention), name it in your report as a lead rather than 
 ## Browser vs HTTP — this class enters data into forms
 
 Most LDAP-injection surfaces are **HTML login / search forms**, so **use the `agent-browser` skill to
-type payloads into the real form** (its traffic is already routed through Caido) rather than a
+type payloads into the real form** (launch it with `--proxy http://127.0.0.1:8080
+--ignore-https-errors` so the traffic lands in Burp) rather than a
 hand-built HTTP request — the app's real client-side flow (CSRF tokens, hidden fields, JS that builds
 the request, form encoding) then runs, and you can *see* a successful auth bypass land you in an
 authenticated session, and read the boolean oracle as a rendered-page difference.

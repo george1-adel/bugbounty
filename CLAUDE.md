@@ -662,9 +662,11 @@ When the target has roles/tenants (most SaaS), recon hands you a **role × permi
   high-impact destructive actions (delete/move/revoke) first, outside-in — grab the big bugs before
   others do. For an *established* program, dig deeper/inside-out for the subtle findings others
   missed.
-- **These testers can't drive Burp.** Any dispatched access-control task should point the tester at
-  `knowledge-base/methodology/agent_tooling.md` — the replay-and-diff (Autorize-equivalent) and
-  race/brute approaches expressed as scripts/Caido-MCP, since the agent has no GUI proxy.
+- **These testers can drive Burp's engine, but not Autorize itself.** Point any dispatched
+  access-control task at `knowledge-base/methodology/agent_tooling.md` — Burp MCP covers the
+  Repeater/Collaborator/history side (`knowledge-base/methodology/burp_mcp.md`), but Autorize,
+  Param Miner, Turbo Intruder and Sequencer are GUI extensions with no MCP surface, so the
+  replay-and-diff (Autorize-equivalent) and race/brute workflows stay scripted.
 
 ## Reviewing what comes back
 

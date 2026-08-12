@@ -1,16 +1,21 @@
 ---
 name: agent_tooling
-description: How this agent performs, without a GUI proxy, the workflows a human hunter runs inside Burp Suite — Autorize, Repeater, Intruder, Turbo Intruder, Sequencer, Param Miner, Collaborator. Read this before any access-control / injection / race / brute-force task.
+description: How this agent performs the workflows a human hunter runs inside Burp Suite — Repeater and Collaborator through Burp MCP, and Autorize, Intruder, Turbo Intruder, Sequencer and Param Miner as scripts, since those are GUI extensions with no MCP surface. Read this before any access-control / injection / race / brute-force task.
 ---
 
-# Agent Tooling — Doing Burp's Job Without Burp
+# Agent Tooling — Burp's Workflows, Half Through Burp and Half Scripted
 
 Most published web-hunting methodology (including the source material several of this project's
 knowledge files were built from) assumes a human sitting in front of **Burp Suite**, clicking
 through Repeater, Autorize, Intruder, Turbo Intruder, Sequencer, Param Miner, and Collaborator.
-**This agent cannot drive a GUI.** Burp's interactive extensions are unreachable to it. So every
-time a technique says "do X in Burp," translate it to the agent-executable equivalent below —
-the *technique* is what matters, not the tool.
+
+Burp's **MCP Server** now closes part of that gap: Repeater, Collaborator, Proxy history, and
+staging requests for the human are all reachable programmatically (see
+`knowledge-base/methodology/burp_mcp.md`). What it does **not** reach is Burp's interactive
+*extensions* — Autorize, Param Miner, Turbo Intruder, Sequencer have no MCP surface and remain
+unreachable to an agent. So when a technique says "do X in Burp," check which half it falls in: if
+it's sending, reading history, or OOB, drive Burp directly; if it's one of those extensions,
+translate it to the agent-executable equivalent below — the *technique* is what matters, not the tool.
 
 Three execution surfaces are available:
 

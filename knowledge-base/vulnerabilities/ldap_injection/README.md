@@ -102,7 +102,8 @@ ones that return TRUE. Default/high-value attributes (full list in `wordlists/ld
 ## 7. Browser-driven testing (this class enters data into forms)
 
 Most LDAP-injection surfaces are **HTML login/search forms**, so the agent inputs payloads through a
-**real browser** via the `agent-browser` skill (its traffic is already routed through Caido), not a
+**real browser** via `agent-browser` (launched with `--proxy http://127.0.0.1:8080
+--ignore-https-errors` so its traffic lands in Burp), not a
 hand-built HTTP request. Why the browser:
 - the app's **real client-side flow** runs (CSRF tokens, hidden fields, JS that assembles the request,
   the actual form encoding) — a raw `curl` often misses a field and just errors;
