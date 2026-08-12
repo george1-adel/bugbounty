@@ -32,13 +32,26 @@ state/google_cse.md
 state/virustotal.env
 
 # Per-engagement archives (real target COVERAGE/recon). Engagement data lives outside the repo
-# (/home/george/hunt/<company>/) — never version-controlled.
+# ($HOME/hunt/<company>/) — never version-controlled.
 state/archive/
 
 # Per-engagement recon artifacts (real target subdomains/endpoints/paths). Working state only —
 # never version-controlled. (state/COVERAGE.md is intentionally tracked as cross-session memory.)
 state/attack-surface/
 state/recon/
+
+# The engagement registry names live targets. targets/_template/ and TARGETS.md.example are the
+# versioned tooling; the working copy is not.
+targets/TARGETS.md
+
+# Scratch working files (raw HTML/JS/header dumps pulled from a target while probing). These are
+# engagement data, not tooling — they belong in <workspace>/raw/, never here.
+scratchpad/
+
+# Filed reports contain real target detail and live in <workspace>/reports/. Only the index marker
+# is tracked, so a stray report file cannot be committed by accident.
+reports/*
+!reports/INDEX.md
 
 # Raw source drops staged at repo root for building a knowledge skill (e.g. Angular-test.txt,
 # next-js-test.txt, subdomain-test.md). We translate these into the skill and do NOT store the raw

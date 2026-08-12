@@ -19,7 +19,7 @@ this promotion gate.
 
 ## Inputs
 
-- **Project Tier-2 queue**: `/home/george/hunt/_learnings/candidates.md` — cross-target candidates the
+- **Project Tier-2 queue**: `$HOME/hunt/_learnings/candidates.md` — cross-target candidates the
   orchestrator logged during engagements.
 - **claude-reflect queue**: `~/.claude/learnings-queue.json` — your typed corrections/`remember:`
   markers captured by the plugin hooks (may be absent if the plugin isn't installed — that's fine).
@@ -27,16 +27,16 @@ this promotion gate.
   `knowledge-base/technologies/*/README.md`, `knowledge-base/methodology/*.md`.
 
 `--dry-run` = show what would be promoted and where, write nothing. `--target <company>` = also surface
-that company's `LEARNINGS.md` and help you decide which of its Tier-1 items deserve to become
+that company's `target.md`/`tested.md` and help you decide which of its Tier-1 items deserve to become
 candidates (it does NOT auto-promote them).
 
 ## Steps
 
 1. **Load both queues.**
-   - Read `/home/george/hunt/_learnings/candidates.md` (skip gracefully if empty/absent).
+   - Read `$HOME/hunt/_learnings/candidates.md` (skip gracefully if empty/absent).
    - Read `~/.claude/learnings-queue.json` (skip gracefully if absent). Each item there is a raw typed
      correction; treat it as a candidate needing classification.
-   - If `--target` given, also read `/home/george/hunt/<company>/LEARNINGS.md`.
+   - If `--target` given, also read `$HOME/hunt/<company>/target.md` and `tested.md`.
 
 2. **Classify each candidate** — for each item decide:
    - **Is it general or target-specific?** If it only makes sense for one target (their WAF, their

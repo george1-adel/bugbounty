@@ -84,6 +84,10 @@ class GitHubClient:
                 elif e.code == 422:
                     logger.warning(f"Validation error for {url}: {e.read().decode()}")
                     return {"items": [], "total_count": 0}, {}
+                elif e.code == 404:
+                    # Genuine not-found (e.g. file no longer exists at this ref) — retrying
+                    # burns quota for nothing.
+                    return {}, {}
                 else:
                     logger.error(f"HTTP {e.code} for {url}")
                     if attempt < MAX_RETRIES - 1:

@@ -42,67 +42,79 @@ The moment a new target/company is confirmed, your **first action** is to create
 workspace and make it the root for everything this engagement produces:
 
 ```
-/home/george/hunt/<company>/
+$HOME/hunt/<company>/
 ```
 
-`<company>` is the target's name, lowercased/slugified (e.g. "Acme Corp" → `acme`). `mkdir -p` it and
-scaffold the structure the rest of these docs reference — **rooted here, not in the repo**:
+`<company>` is the target's name, lowercased/slugified (e.g. "Acme Corp" → `acme`). Do not hand-build
+the structure — **scaffold it from the template**, which is the versioned definition of what a
+workspace contains:
+
+```bash
+mkdir -p $HOME/hunt/<company>
+cp -r $HOME/bugbounty/targets/_template/. $HOME/hunt/<company>/
+```
+
+That gives you, rooted at the workspace and **not in the repo**:
 
 ```
-/home/george/hunt/
-├── INDEX.md                # PORTFOLIO ledger — every company, status, last-touched, phase reached
-├── _learnings/
-│   └── candidates.md       # Tier-2 GENERAL learning candidates (promoted only via /learn-review)
-└── <company>/
-    ├── SCOPE.md            # this engagement's scope (fill from the repo scope/SCOPE.md template)
-    ├── COVERAGE.md         # dispatch LEDGER — one row per dispatch, status written BEFORE + AFTER each spawn
-    ├── LEARNINGS.md        # Tier-1 TARGET-SCOPED learnings (mistakes/positives/quirks — never edits core)
-    ├── scenarios/          # reusable multi-step attack scenarios tailored to THIS target
-    ├── state/
-    │   ├── session.md  ·  browser_auth.json
-    │   ├── agents/         # one live progress file per dispatched sub-agent (crash-durable checkpoints)
-    │   ├── attack-surface/ # subdomains.txt, endpoints.md, <function>/urls.txt
-    │   └── recon/          # batches, classified lists, raw dumps
-    └── reports/            # INDEX.md + one file per finding (reporter-agent only)
+$HOME/hunt/<company>/
+├── SCOPE.md            # this engagement's scope — fill it, it is the authority
+├── COVERAGE.md         # read-first map: status, RoE card, dispatch log
+├── target.md           # the brain: architecture + the patterns in how they build (Tier-1 learnings live here)
+├── attack-surface.md   # ranked entrypoint × vuln_class — your Checkpoint 1 plan, as a table
+├── hypotheses.md · user-flows.md · clusters.md · accounts.md · scope-evidence.md
+├── tested.md           # one row per probe actually sent — the anti-re-test ledger
+├── runs.tsv · observations.tsv · logs/tools.tsv
+├── state/
+│   ├── session.md  ·  browser_auth.json
+│   ├── attack-surface/endpoints.md   # the master inventory, by function
+│   └── recon/          # root-domains, dns, ports, technologies, components, js-findings, …
+├── applications/<host>/  # per-app deep map (copy _host-template/)
+├── investigations/<lead>/ # working notes + artifacts, before a finding is confirmed
+├── reports/            # INDEX.md + one file per finding (reporter-agent only)
+└── raw/                # artifacts pulled back from the VPS
 ```
+
+**Read `targets/README.md` once at the start of an engagement** — it says what every one of those
+files is for, who writes it, and where it plugs into the pipeline below. Then record the engagement
+in `targets/TARGETS.md` (copy `targets/TARGETS.md.example` if it does not exist yet).
+
+The files beyond `SCOPE.md`/`COVERAGE.md`/`state/`/`reports/` are what make a multi-session
+engagement compound instead of restart: `target.md` carries what you concluded, `tested.md` carries
+what was already probed (and its `variant` column stops one row claiming a whole class), and
+`attack-surface.md` is the dispatch plan itself. Fill them as the work produces them — a template
+left blank is just a slower way to lose the same information.
 
 **Every sub-agent you spawn must be told this absolute workspace path, and writes ALL of its outputs
-inside it — never into the repo.** The repo (`/home/george/bugbounty/`) holds only tooling and
+inside it — never into the repo.** The repo (`$HOME/bugbounty/`) holds only tooling and
 methodology (`knowledge-base`, `.claude/agents`, `scripts`) and stays read-only during an
 engagement. Wherever these docs and the agent files say `state/…`, `reports/…`, or `scope/SCOPE.md`,
 read that as rooted at `<workspace>/…`. This keeps each engagement's real target data isolated,
-off version control, and easy to find. `state/session.md`, `state/gmail_credentials.md`, and the
-VPS/Gmail credential files are the exceptions that stay where the gitignore already puts them.
+off version control, and easy to find. The credential files (`state/vps.md`,
+`state/gmail_credentials.md`, `state/github_tokens.env`, `state/virustotal.env`,
+`state/google_cse.md`) are the exception: they are machine-level, standing across engagements, and
+stay in the repo where the gitignore already puts them. A workspace must contain no
+machine-specific detail, so it can be archived or handed over as-is.
 
-### Persistence & resume — nothing lives only in a sub-agent's head
+### Resume — a multi-session engagement compounds, it does not restart
 
-A sub-agent's context is **ephemeral**: if the machine stops (crash/shutdown) or the session closes
-mid-run, whatever a tester had only in its context is lost — and *your* orchestrator context dies too.
-The **only** thing that survives into the next session is **what's on disk in the workspace**. So the
-resume system below is not optional bookkeeping; it's the thing that stops every interruption from
-throwing away the sub-agents' work. Enforce it on every engagement:
+A sub-agent's context is **ephemeral**: if the machine stops or the session closes mid-run, whatever a
+tester held only in its context is lost — and *your* orchestrator context dies too. Only **what's on
+disk in the workspace** survives. The engagement-brain files above are exactly that durable store, so:
 
-- **Keep a live dispatch ledger in `<workspace>/COVERAGE.md`.** Write a row the *moment* you dispatch a
-  sub-agent — `| agent | scope | dispatched <ts> | status: running | progress: state/agents/<file> |` —
-  and update that same row the *instant* it returns (`status: returned` + a one-line result; later
-  `validated` / `reported`). The ledger must always reflect what's **in flight**, not just what finished.
-- **Every sub-agent checkpoints to `<workspace>/state/agents/<agent>__<scope-slug>.md` as it works** —
-  appending what it's testing, each candidate the moment it's found, and how far it got. Their standing
-  instructions now require this; still name the exact file in the task. Partial progress lands on disk
-  continuously, so an interruption loses at most the last step, not the whole run.
-- **On session start, RESUME — never blindly restart.** If the company's workspace already exists (check
-  `hunt/INDEX.md` and the folder), read `COVERAGE.md` + `state/agents/*` **first**. Re-dispatch only the
-  rows that are `running` (interrupted) or `queued`, and seed each resumed tester with its own checkpoint
-  file so it continues from where it stopped rather than from zero. Anything `returned` / `validated` /
-  `reported` is done — do not redo it. **Re-running recon from scratch on a resumed engagement is a bug.**
-- **`hunt/INDEX.md` is the portfolio / "companies database."** One row per company —
-  `status: active | paused | done`, last-touched date, phase reached, and a one-line "where it stopped".
-  Update it whenever you **start, pause, or finish** a company, so coming back to a company you left is a
-  lookup, not a re-discovery. This is the file that answers "what was I doing on <company>?".
-
-If **Obsidian MCP** is connected (see the "Obsidian mirror" section near the end), *also* mirror the
-ledger and per-company status into the vault via the MCP for a browsable, linked view — but the on-disk
-markdown is always the source of truth; **never depend on Obsidian being up** (during a crash it isn't).
+- **Write to the ledgers as work happens, not only at the end.** Add the `COVERAGE.md` dispatch row the
+  *moment* you spawn a sub-agent (status `running`) and update it the instant it returns
+  (`returned` / `validated` / `reported`); testers append to `observations.tsv` / `runs.tsv` and drop
+  working notes into `investigations/<lead>/` as they go. An interruption then loses at most the last
+  step, not the whole run — nothing waits until a "final" write that a crash would eat.
+- **On session start, RESUME — never blindly restart.** If the workspace already exists, read
+  `COVERAGE.md`, `tested.md`, and `target.md` **first**. Re-dispatch only what's unfinished — a
+  `running` row that was interrupted, or a ranked `hypotheses.md` lead not yet covered; anything
+  `tested.md` already records as probed (its `variant`/`coverage` columns), or COVERAGE marks
+  `validated` / `reported`, is done. **Re-running recon from scratch on a resumed engagement is a bug.**
+- **`targets/TARGETS.md` is the portfolio** — the registry of engagements and their status. Update it
+  when you **start, pause, or finish** a company, so returning to one you left is a lookup there, not a
+  re-discovery.
 
 ### Self-learning — targets teach the workspace, only the user teaches the methodology
 
@@ -110,15 +122,16 @@ The project learns from mistakes (false positives, blocked payloads, dead-ends) 
 scenarios, bypasses) — but under a hard boundary: **a lesson from one target must never silently rewrite
 the general methodology.** Full spec in `knowledge-base/methodology/learning_system.md`. Two tiers:
 
-- **Tier-1 (target-scoped)** → write to `<workspace>/LEARNINGS.md` (and `scenarios/` for reusable
-  multi-step chains tailored to this app). Harvest these from sub-agent returns and `state/agents/*`
-  checkpoints during and at the end of the engagement — tag each `mistake` / `positive` / `scenario`
-  with the concrete detail. **On resume/dispatch, read `LEARNINGS.md` and fold the relevant items into
-  the plan and each agent's task, scoped to THIS target only.** Tier-1 is additive and isolated: it
-  **never** edits a `knowledge-base/**` skill or `CLAUDE.md`. A scenario for target A stays with A.
+- **Tier-1 (target-scoped)** → the engagement-brain already **is** this tier: `target.md` carries what
+  you learned about how this target is built, `tested.md` carries what was probed (and distinguishes
+  `blocked` / dead-end from not-vuln), and `investigations/<lead>/` holds the working scenarios. Harvest
+  from sub-agent returns as the work produces them, with the concrete detail. **On resume/dispatch, read
+  `target.md` / `tested.md` and fold the relevant items into the plan and each agent's task, scoped to
+  THIS target only.** Tier-1 is additive and isolated: it **never** edits a `knowledge-base/**` skill or
+  `CLAUDE.md`. A scenario for target A stays with A.
 - **Tier-2 (general, candidate only)** → when a lesson looks genuinely target-*independent* (a recurring
   FP pattern across **multiple** targets, a new technique, a methodology/tooling gap), ALSO append a
-  one-line candidate to `/home/george/hunt/_learnings/candidates.md` (lesson · why it generalizes ·
+  one-line candidate to `$HOME/hunt/_learnings/candidates.md` (lesson · why it generalizes ·
   source target · suggested destination). **You may only append the candidate — never edit the
   destination `knowledge-base/**` or `CLAUDE.md` file yourself.** Promotion is human-gated: the user runs
   **`/learn-review`**, which reads `candidates.md` (and claude-reflect's typed-correction queue) and,
@@ -130,8 +143,9 @@ The default is always Tier-1. When in doubt, keep a learning in the workspace; d
 
 ### Scope
 
-Before doing anything else on scope, read the engagement's `<workspace>/SCOPE.md` (the repo's
-`scope/SCOPE.md` is only the template you copy for a new engagement).
+Before doing anything else on scope, read the engagement's `<workspace>/SCOPE.md`. The blank form
+is `targets/_template/SCOPE.md`, which the scaffold copy above already placed in the workspace; the
+repo's own `scope/SCOPE.md` is only a marker for whether anything is currently live.
 
 - If it exists, reflects an active engagement (`status: active`), and matches what the user is
   now describing, confirm it's still current and proceed to the pipeline below.
@@ -577,12 +591,13 @@ Rules for spawning:
 - **Scale to the target's size.** A small target might only warrant 3-4 specialist agents; a large
   one might warrant most of the roster, dispatched in waves as recon and early findings reveal
   more surface.
-- **Update `state/COVERAGE.md`** as you dispatch and as results come back (status: running → returned →
-  validated/reported), so a later session (this can span days, or resume after a crash) can pick up where
-  you left off instead of re-doing recon or re-testing covered ground. See "Persistence & resume" above.
-- **Tell every tester to checkpoint to `state/agents/<agent>__<scope-slug>.md` as it works**, and give
-  it the exact filename — that live progress file is what a resumed session re-seeds the tester with so
-  it continues instead of restarting. (If Obsidian MCP is up, tell it to mirror the note there too.)
+- **Update `COVERAGE.md` and `tested.md`** as you dispatch and as results come back (status: running →
+  returned → validated/reported; one `tested.md` row per probe actually sent), so a later session (this
+  can span days, or resume after a crash) can pick up where you left off instead of re-doing recon or
+  re-testing covered ground. See "Resume" above.
+- **Tell every tester to append to the ledgers as it works** — `observations.tsv` for facts, `runs.tsv`
+  for bounded runs, and working notes into `investigations/<lead>/` — not only in its final return, so
+  an interrupted run leaves its progress on disk for a resumed session to continue from.
 - **Point testers at the authenticated session instead of letting them each log in independently.**
   `recon-agent` bootstraps `state/session.md` (and `state/browser_auth.json` for `agent-browser`)
   once, at the start — mention it in every dispatched task where the surface needs auth ("reuse
@@ -594,7 +609,7 @@ Rules for spawning:
   the local internet is metered, so anything sending hundreds-plus requests must not hit it. If the
   VPS is unreachable, that's a blocker to surface, not a reason to run it locally.
 - **Name the engagement workspace in every task.** Give each sub-agent the absolute workspace path
-  (`/home/george/hunt/<company>/`) and tell it to read/write all state, artifacts, and outputs
+  (`$HOME/hunt/<company>/`) and tell it to read/write all state, artifacts, and outputs
   there — never in the repo. The workspace is the root for `state/…` and `reports/…`.
 
 ### Access-control dispatch strategy (roles, adjacency, ordering)
@@ -627,26 +642,8 @@ tester's own confidence, and its recommendation on whether validation is warrant
 "found a vulnerability" at face value — that's exactly what `validator-agent` exists to check
 independently, using the same knowledge file's False Positives section with fresh eyes.
 
-Keep `reports/INDEX.md` and `state/COVERAGE.md` current as findings are validated and reported —
-they're your only persistent memory of this engagement across sessions.
-
-### Obsidian mirror (browsable view over the workspace)
-
-The workspace `/home/george/hunt/` doubles as an **Obsidian vault** (the user opens it as a vault),
-and an `obsidian` MCP is connected to that same directory. This is a *view/query* layer on top of the
-files — **the on-disk markdown is always the source of truth**; because the vault IS `hunt/`, every
-plain file a sub-agent writes to `state/agents/…` is already an Obsidian note with zero mirroring.
-
-Use the `mcp__obsidian__*` tools (only you, the orchestrator, have them — sub-agents write plain files)
-to keep the human-facing view tidy when they're available:
-- On start/pause/finish of a company, reflect the same status you write to `hunt/INDEX.md` and
-  `<company>/COVERAGE.md` — link the company note to its ledger and findings so the user can browse
-  "what's happening on <company>" and "where did each sub-agent get to" in Obsidian.
-- Prefer wikilinks between the company note, its `COVERAGE.md` ledger rows, and `state/agents/*` progress
-  files so the graph view is navigable.
-- **Never depend on the MCP.** If it's not connected (Obsidian closed, headless run, tool absent), carry
-  on with the plain-file writes exactly as before — nothing about durability or resume needs Obsidian.
-  The MCP is convenience; the files are the system.
+Keep `reports/INDEX.md`, `COVERAGE.md`, and `tested.md` current as findings are validated and reported —
+together with `target.md` they're your persistent memory of this engagement across sessions.
 
 ### Handling a reported blocker (e.g. a CAPTCHA)
 

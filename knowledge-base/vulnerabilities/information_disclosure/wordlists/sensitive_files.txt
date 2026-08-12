@@ -1,0 +1,44 @@
+# Sensitive files to probe on the web root — information disclosure.
+# Comments and blank lines are skipped by scripts/probe_exposed_files.sh.
+# A 200 is a LEAD, not a finding — always check the BODY (SPA catch-alls return 200 for everything).
+
+# --- environment / config ---
+.env
+.env.local
+.env.production
+.env.staging
+config.json
+config.yml
+settings.py
+settings.php
+wp-config.php
+web.config
+app.config
+
+# --- credential files ---
+.aws/credentials
+.docker/config.json
+
+# --- server info ---
+phpinfo.php
+
+# --- DVCS exposure ---
+.git/HEAD
+.git/config
+.svn/entries
+.hg/store/
+
+# --- backups / dumps ---
+backup.zip
+backup.sql
+dump.sql
+db.sql
+database.sql
+export.sql
+site.tar.gz
+backup.tar.gz
+
+# --- dependency manifests (version inventory -> dependency-cve-agent) ---
+composer.lock
+package-lock.json
+yarn.lock

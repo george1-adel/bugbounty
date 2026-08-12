@@ -14,22 +14,23 @@ human approval**.
 ## The two tiers
 
 ### Tier 1 — target-scoped (lives in the engagement workspace, NEVER touches core)
-- **Where**: `/home/george/hunt/<company>/LEARNINGS.md` (+ `/home/george/hunt/<company>/scenarios/` for
-  reusable multi-step attack scenarios tailored to this target).
+- **Where**: the **engagement-brain** files already *are* Tier-1 — `$HOME/hunt/<company>/target.md` (the
+  brain: architecture + how they build), `tested.md` (what was probed, `blocked`/dead-end distinct from
+  not-vuln), and `investigations/<lead>/` (working multi-step scenarios). No separate learnings file.
 - **What**: anything true *for this target only* — "their CloudFront WAF blocks `<svg>` but
   `<object data=javascript:>` passes", "auth needs this 2-step dance", "endpoint `/legacy/*` is a
   rabbit hole, skip it", "the chain login→profile→export leaked PII here". Additional scenarios that
   apply to this app.
 - **Who writes it**: the orchestrator, during and at the end of the engagement, harvesting from
-  sub-agent returns and `state/agents/*` checkpoints.
+  sub-agent returns and the append-only ledgers (`observations.tsv`/`runs.tsv`).
 - **Who reads it**: the orchestrator on **resume** of this company (ties into
-  `[[../../CLAUDE]]` → "Persistence & resume") and when dispatching agents *for this company* — it
+  `[[../../CLAUDE]]` → "Resume") and when dispatching agents *for this company* — it
   injects the relevant target learning into the task string, scoped to this target only.
 - **Hard rule**: Tier-1 is additive and isolated. It **never** edits a
   `knowledge-base/**` skill or `CLAUDE.md`. A scenario for target A stays with target A.
 
 ### Tier 2 — general / cross-target (candidates only; promoted ONLY with your approval)
-- **Where (staging)**: `/home/george/hunt/_learnings/candidates.md` — a queue of *proposed*
+- **Where (staging)**: `$HOME/hunt/_learnings/candidates.md` — a queue of *proposed*
   general lessons, outside the repo (engagement-derived, off git).
 - **What qualifies**: a lesson that is genuinely target-independent — a recurring false-positive
   pattern seen across **multiple** targets, a genuinely new technique, a methodology gap or a tooling
@@ -56,15 +57,16 @@ human approval**.
 
 **During an engagement (capture):**
 1. When a sub-agent returns (or checkpoints) something that reads as a mistake or a positive, the
-   orchestrator writes it to `<workspace>/LEARNINGS.md` (Tier-1), tagged `mistake` / `positive` /
-   `scenario`, with the concrete detail and where it applies on this target.
+   orchestrator records it in the engagement-brain (Tier-1) — a durable conclusion goes in `target.md`,
+   a probe/result in `tested.md`, a working chain in `investigations/<lead>/` — with the concrete detail
+   and where it applies on this target.
 2. If — and only if — the lesson looks target-*independent*, ALSO append a one-line **candidate** to
-   `/home/george/hunt/_learnings/candidates.md` with: the lesson, why it might generalize, the target
+   `$HOME/hunt/_learnings/candidates.md` with: the lesson, why it might generalize, the target
    it came from, and the suggested knowledge-base destination. Do **not** touch the destination file.
 
 **On resume / dispatch (use):**
-3. On resuming a company, read its `LEARNINGS.md` and fold the relevant items into the plan and into
-   each agent's task ("on this target, their WAF … so start with …"). Target-scoped only.
+3. On resuming a company, read its `target.md` / `tested.md` and fold the relevant items into the plan
+   and into each agent's task ("on this target, their WAF … so start with …"). Target-scoped only.
 
 **Promotion (human-gated, `/learn-review`):**
 4. You run `/learn-review`. It reads `candidates.md` **and** claude-reflect's queue
