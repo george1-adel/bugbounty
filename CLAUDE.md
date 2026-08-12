@@ -418,8 +418,24 @@ because its knowledge file happens to still contain some historical content on t
 topics too — the dedicated specialists have deeper, more current coverage of their sub-topics and
 should get the dispatch instead.
 
+**Worked example — LDAP Injection.** `knowledge-base/vulnerabilities/ldap_injection/README.md`'s
+Attack Surface section describes: a **directory-backed login form** (AD/LDAP SSO, intranet/VPN/webmail
+portals) and **user/group/people-search** fields (address book, org chart, "find a colleague",
+asset/printer lookup) — plus infra tells recon flags: LDAP ports **389/636/3268/3269** in scope,
+`phpLDAPadmin`, AD/FreeIPA/OpenLDAP fingerprints. When a lead matches — a login backed by a corporate
+directory, or a people-search box — propose `ldap-injection-agent` against that exact field. Note the
+**overlap with the auth family**, same pattern as SSRF/File-Upload above: a directory-backed login form
+matches *both* `auth-bypass` (the login mechanism) and `ldap-injection` (the filter the credentials
+flow into) — propose both, each scoped to its concern. Two dispatch specifics worth putting in the
+task: (1) it's **lead-driven, not baseline** — only dispatch when a directory signal is actually
+present, don't fire it at every login; (2) because the surface is a **form the agent must type into**,
+tell it to drive payloads through **`agent-browser`** (real client-side flow / session / rendered
+boolean-oracle) and to run the blind-extraction brute-force loops over HTTP **on the VPS** — "confirm
+through the browser, brute-force over HTTP." Its curated payloads/scripts (`ldap_blind_dump.py`,
+`ldap_field_discover.py`) live in that class's directory.
+
 Apply the same cross-check for every other class as its `knowledge-base/vulnerabilities/<class>/`
-README gets filled in — this file only documents SSRF, File Upload, and the auth family as worked
+README gets filled in — this file only documents SSRF, File Upload, the auth family, and LDAP as worked
 examples, not because they're special-cased in the logic.
 
 ### Technology-based dispatch (framework / server / CMS)

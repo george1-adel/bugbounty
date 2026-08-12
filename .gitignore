@@ -53,3 +53,4 @@ state/recon/
 /Nginx-txt.txt
 /Open-Redirect.txt
 /csrf-test.txt
+/LDAP-Injection-test-txt
