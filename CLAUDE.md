@@ -477,6 +477,15 @@ surface is in play, point the access-control (`idor-agent`/`bfla-agent`), inject
 auth-family, and `business-logic-agent` at it in their task, and route whatever it uncovers to the
 matching class.
 
+Same deal with **`knowledge-base/methodology/parser_differentials.md`** (JSON/XML/YAML parser
+differentials & data-format confusion — Go struct-tag over-binding, duplicate-key / case-insensitive /
+unicode-fold matching, cross-service parse mismatch, format-confusion polyglots, and the SnakeYAML /
+libyaml / RapidJSON CVE catalog). Its highest-value trigger is a **multi-language / multi-service
+stack** (e.g. a Go proxy in front of a Python authz service) or any JSON/XML/YAML endpoint gating a
+privileged action — point the auth-family, `idor`/`bfla`, `mass-assignment` (struct over-binding is
+Go-flavored mass assignment), `insecure-deserialization`/`dependency-cve` (the CVEs), and
+`business-logic` testers at it, and route the resulting effect to the matching class.
+
 Rules for spawning:
 - **Scope each task narrowly and concretely.** Name the exact endpoint(s), parameter(s), or code
   paths recon actually found. "Test the API for IDOR" is not a task; "Test `GET
