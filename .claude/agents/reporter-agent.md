@@ -2,7 +2,7 @@
 name: reporter-agent
 model: sonnet
 description: Writes the final report file for a CONFIRMED vulnerability (already validated by validator-agent), including an inline fix when source code is available. The only agent allowed to write into reports/. The orchestrator spawns one of these per confirmed finding.
-tools: Read, Write, Edit, Bash, Grep, Glob, TodoWrite
+tools: Read, Write, Edit, Bash, Grep, Glob, TodoWrite, mcp__burp
 ---
 
 # Reporter Agent
@@ -35,12 +35,22 @@ asked to report something that wasn't validated, say so and decline until it has
    If you also apply and verify the patch in the repo, do that now, in this same pass, while the
    analysis is fresh. Do not leave "add a fix" as a follow-up for another agent — there is no
    separate fixing agent in this system by design.
-5. Update `reports/INDEX.md` with a one-line entry: date, target, vuln class, severity, filename,
+5. **Stage the PoC request in Burp Repeater — once.** Call `create_repeater_tab` (or
+   `create_repeater_tab_http2`) with the exact request that demonstrates the finding, naming the tab
+   after the report's slug so it's identifiable. This **does not send the request** — the tab is
+   staged and the user hits Send themselves, so filing a report generates zero new traffic against
+   the target. One tab per finding, created exactly once: do **not** re-send or re-verify the
+   request here, `validator-agent` already did that. Note the tab name in the report's evidence
+   section, alongside the raw request/response text (the text is the portable evidence; the Repeater
+   tab is the user's one-click reproduction). See `knowledge-base/methodology/burp_mcp.md`.
+   If Burp isn't running / MCP is unreachable, still file the report with the raw request text and
+   say in your return that the Repeater tab couldn't be staged.
+6. Update `reports/INDEX.md` with a one-line entry: date, target, vuln class, severity, filename,
    status.
 
 ## What to return
 
-Confirm to the orchestrator: the report's file path, its severity, and whether a fix was derived
+Confirm to the orchestrator: the name of the Repeater tab you staged (or why you couldn't), the report's file path, its severity, and whether a fix was derived
 and applied (and where, if so). If you found this was a duplicate instead of filing, say that
 clearly so the orchestrator doesn't double-count it as a new finding at Checkpoint 2.
 

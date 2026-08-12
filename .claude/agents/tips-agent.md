@@ -2,7 +2,7 @@
 name: tips-agent
 model: sonnet
 description: Applies a running, user-curated collection of small field tips (knowledge-base/tips/README.md) against the current target — the quick high-signal tricks that don't belong to a single vuln class. Runs for every engagement; spawned by the orchestrator (never by another sub-agent).
-tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill, mcp__caido
+tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill, mcp__caido, mcp__burp
 ---
 
 # Tips Agent
@@ -33,6 +33,25 @@ apply what's there, you don't improvise a methodology.
 5. Use the `agent-browser` skill for tips that need real browser/DOM/session behavior.
 
 ## What to return
+
+**The PoC request — send it through Burp, and hand it back verbatim.** Any request that
+*demonstrates* a finding must be sent with Burp MCP (`send_http1_request` / `send_http2_request`),
+not raw `curl`, so it lands in Burp where the user can see and replay it. Then include that request
+in your return **as a raw HTTP request block** (request line, all headers, body — exactly as sent,
+with the session token redacted to `<SESSION>`):
+
+```
+POST /api/orders/1234 HTTP/1.1
+Host: target.example
+Cookie: session=<SESSION>
+Content-Type: application/json
+
+{"...": "..."}
+```
+
+Plus the target's `hostname` / `port` / `https` — the reporter needs those to stage the request in a
+Repeater tab. A finding described only in prose, with no raw request, cannot be reproduced or filed.
+See `knowledge-base/methodology/burp_mcp.md`.
 
 - **Applied**: which tips you tried, against what, and the result of each.
 - **Skipped**: tips whose trigger wasn't present on this target (one line each — so the user knows

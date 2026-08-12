@@ -12,15 +12,27 @@ through Repeater, Autorize, Intruder, Turbo Intruder, Sequencer, Param Miner, an
 time a technique says "do X in Burp," translate it to the agent-executable equivalent below —
 the *technique* is what matters, not the tool.
 
-Two execution surfaces are available, in order of preference:
+Three execution surfaces are available:
 
-1. **Bash + Python/curl** — always available to every tester agent. `python3` in the sandbox has
-   `requests`, `httpx`, `bs4`, etc. This is the portable default; when in doubt, script it.
-2. **Caido MCP tools** (`mcp__caido__*`) — a proxy the agent *can* drive programmatically (unlike
-   Burp's GUI), when the engagement has Caido wired up. `recon-agent` has these; a tester agent
-   uses them only if its own `tools:` grants them, otherwise it falls back to Bash+Python. Caido
-   also passively captures all `agent-browser` traffic, so the victim's real requests are already
-   sitting in its history to pull and replay.
+1. **Burp MCP tools** (`mcp__burp__*`) — **preferred for low-volume, precise work.** Burp's MCP
+   Server extension exposes Burp's engine over MCP, so the GUI limitation above no longer applies to
+   Repeater (`send_http1_request`), Proxy history (`get_proxy_http_history_regex`), Collaborator
+   (`generate_collaborator_payload` / `get_collaborator_interactions`), and staging requests for the
+   human (`create_repeater_tab`, `send_to_intruder`). Everything sent this way is visible to the user
+   inside Burp, which is why it beats raw curl when volume is small. **Read
+   `knowledge-base/methodology/burp_mcp.md` before using it.** Requires Burp running with the MCP tab
+   enabled; if it isn't, say so and fall back to (2).
+2. **Bash + Python/curl** — always available to every tester agent. `python3` in the sandbox has
+   `requests`, `httpx`, `bs4`, etc. This is the portable default for anything scripted; when in
+   doubt, script it. Point low-volume local scripts at `http://127.0.0.1:8080` (with `-k` /
+   `verify=False`) so their traffic still lands in Burp's Proxy history.
+3. **Caido MCP tools** (`mcp__caido__*`) — the equivalent surface for engagements wired up with
+   Caido instead of Burp. A tester uses these only if its own `tools:` grants them. Caido also
+   passively captures all `agent-browser` traffic. Every "Caido variant" note below applies equally
+   to the Burp tool of the same shape.
+
+Interactive Burp *extensions* (Autorize, Param Miner, Turbo Intruder, Sequencer) still have no MCP
+surface — those workflows stay scripted, exactly as translated below.
 
 Sessions for "attacker" and "victim" come from `state/session.md` (and, for multi-identity tests,
 the multiple accounts captured there — e.g. Gmail `+attacker` / `+victim` addresses). Read them

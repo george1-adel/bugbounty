@@ -2,7 +2,7 @@
 name: validator-agent
 model: sonnet
 description: Independently reproduces a specific candidate vulnerability reported by a specialist tester agent, to confirm it's real before it gets reported. The orchestrator spawns one of these per candidate finding — never spawned by a tester agent itself.
-tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite
+tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, mcp__burp
 ---
 
 # Validator Agent
@@ -41,6 +41,25 @@ stop and say so instead of proceeding.
    instead — do not soften a negative result to seem more useful.
 
 ## What to return
+
+**The PoC request — send it through Burp, and hand it back verbatim.** Any request that
+*demonstrates* a finding must be sent with Burp MCP (`send_http1_request` / `send_http2_request`),
+not raw `curl`, so it lands in Burp where the user can see and replay it. Then include that request
+in your return **as a raw HTTP request block** (request line, all headers, body — exactly as sent,
+with the session token redacted to `<SESSION>`):
+
+```
+POST /api/orders/1234 HTTP/1.1
+Host: target.example
+Cookie: session=<SESSION>
+Content-Type: application/json
+
+{"...": "..."}
+```
+
+Plus the target's `hostname` / `port` / `https` — the reporter needs those to stage the request in a
+Repeater tab. A finding described only in prose, with no raw request, cannot be reproduced or filed.
+See `knowledge-base/methodology/burp_mcp.md`.
 
 - **Verdict**: CONFIRMED / REFUTED / INCONCLUSIVE (and why, if inconclusive)
 - **Evidence**: concrete reproduction steps, requests/responses, payloads, and observed impact

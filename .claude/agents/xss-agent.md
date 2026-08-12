@@ -2,7 +2,7 @@
 name: xss-agent
 model: opus
 description: Tests specific endpoints/parameters/output contexts for Cross-Site Scripting (XSS) — untrusted input being reflected, stored, or rendered by a browser in a way that executes as script in another user's session. The orchestrator gives this agent a concrete list of endpoints/parameters/output contexts to test — it does not go looking for its own targets.
-tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
+tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill, mcp__burp
 ---
 
 # Cross-Site Scripting (XSS) Specialist
@@ -43,6 +43,25 @@ lead rather than testing it unprompted.
    DOM-based source→sink) when a plain HTTP request isn't enough to prove a finding.
 
 ## What to return
+
+**The PoC request — send it through Burp, and hand it back verbatim.** Any request that
+*demonstrates* a finding must be sent with Burp MCP (`send_http1_request` / `send_http2_request`),
+not raw `curl`, so it lands in Burp where the user can see and replay it. Then include that request
+in your return **as a raw HTTP request block** (request line, all headers, body — exactly as sent,
+with the session token redacted to `<SESSION>`):
+
+```
+POST /api/orders/1234 HTTP/1.1
+Host: target.example
+Cookie: session=<SESSION>
+Content-Type: application/json
+
+{"...": "..."}
+```
+
+Plus the target's `hostname` / `port` / `https` — the reporter needs those to stage the request in a
+Repeater tab. A finding described only in prose, with no raw request, cannot be reproduced or filed.
+See `knowledge-base/methodology/burp_mcp.md`.
 
 - **Tested**: exact endpoints/parameters/output contexts covered, and which technique(s) were tried on each
 - **Result** for each: none found / candidate finding / high-confidence finding

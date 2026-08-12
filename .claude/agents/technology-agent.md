@@ -2,7 +2,7 @@
 name: technology-agent
 model: sonnet
 description: Tests the target for weaknesses specific to a particular technology it's built on — a framework, web/app server, CMS, or notable library that recon fingerprinted. The orchestrator names the exact technology (and its knowledge folder) and the surface to test; this one agent is reused for whatever technology is in play, unlike the one-agent-per-class vuln testers.
-tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill, mcp__caido
+tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill, mcp__caido, mcp__burp
 ---
 
 # Technology Specialist
@@ -53,6 +53,25 @@ report as a lead rather than testing it unprompted.
    a finding.
 
 ## What to return
+
+**The PoC request — send it through Burp, and hand it back verbatim.** Any request that
+*demonstrates* a finding must be sent with Burp MCP (`send_http1_request` / `send_http2_request`),
+not raw `curl`, so it lands in Burp where the user can see and replay it. Then include that request
+in your return **as a raw HTTP request block** (request line, all headers, body — exactly as sent,
+with the session token redacted to `<SESSION>`):
+
+```
+POST /api/orders/1234 HTTP/1.1
+Host: target.example
+Cookie: session=<SESSION>
+Content-Type: application/json
+
+{"...": "..."}
+```
+
+Plus the target's `hostname` / `port` / `https` — the reporter needs those to stage the request in a
+Repeater tab. A finding described only in prose, with no raw request, cannot be reproduced or filed.
+See `knowledge-base/methodology/burp_mcp.md`.
 
 - **Technology & version confirmed**: what you verified it is, and how (the fingerprint evidence)
 - **Tested**: exact surfaces/endpoints covered, and which technique(s) were tried on each

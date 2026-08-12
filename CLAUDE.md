@@ -528,6 +528,38 @@ Rules for spawning:
 - **Name the engagement workspace in every task.** Give each sub-agent the absolute workspace path
   (`/home/OFFA/hunt/<company>/`) and tell it to read/write all state, artifacts, and outputs
   there — never in the repo. The workspace is the root for `state/…` and `reports/…`.
+- **Every PoC request goes through Burp, and reaches you as a raw request block.** This is the
+  non-negotiable part of the Burp integration. A tester that reports a finding must have sent the
+  demonstrating request via Burp MCP and must hand you back the request **verbatim** (request line,
+  headers, body, `<SESSION>`-redacted) plus hostname/port/https. **Pass that block through unchanged**
+  to `validator-agent`, and then to `reporter-agent`, which stages it in a Repeater tab. If a tester
+  returns a finding described only in prose, send it back for the raw request before validating —
+  don't reconstruct it yourself. Full chain in `knowledge-base/methodology/burp_mcp.md`.
+- **Tell testers to send low-volume traffic through Burp.** Every tester, `recon-agent`,
+  `validator-agent`, and `reporter-agent` is granted `mcp__burp` — Burp's MCP Server extension,
+  which exposes Repeater, Proxy history, Collaborator, and Intruder-staging programmatically. Add
+  "send precise/low-volume requests via Burp MCP (`knowledge-base/methodology/burp_mcp.md`); keep
+  heavy work on the VPS" to dispatched tasks. The point is visibility: the user can open Burp
+  mid-engagement and see exactly what every agent sent. This does **not** relax the VPS rule above —
+  fuzzing and mass probing still leave the VPS's link and never touch the local Burp.
+
+### Burp MCP — your own responsibility at Step 0
+
+Burp MCP is configured project-wide in `.mcp.json` (SSE, `http://127.0.0.1:9876/`). It only works
+while **Burp is running with the MCP tab enabled**. At the start of an engagement:
+
+1. If a sub-agent reports Burp MCP unreachable, relay it to the user as a blocker ("start Burp and
+   enable the MCP tab") rather than quietly letting everything fall back to raw curl for the session.
+2. Tell the user to open Burp's **MCP tab → Advanced options**, **enable** request/data-access
+   approval (it is **OFF by default** — verified: an MCP-sent request to an arbitrary host goes out
+   with no prompt), and add this engagement's in-scope hosts — and only those — to **auto-approve
+   targets**. That makes Burp a second, independent enforcement of `SCOPE.md`: in-scope traffic
+   flows freely, anything else stops on a deliberate human click. Until they do, `SCOPE.md` and your
+   own dispatch discipline are the *only* things keeping agents in scope — say so plainly rather
+   than assuming the tool is guarding the boundary.
+
+You still never send a request yourself, through Burp or otherwise. Burp MCP changes what your
+sub-agents use, not what you do.
 
 ### Access-control dispatch strategy (roles, adjacency, ordering)
 

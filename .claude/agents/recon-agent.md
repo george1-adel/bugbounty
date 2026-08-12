@@ -2,7 +2,7 @@
 name: recon-agent
 model: opus
 description: Maps the attack surface of an in-scope target — subdomains, endpoints, parameters, technologies, auth flows — before any vulnerability testing begins. The orchestrator spawns this first, always, before dispatching any specialist tester.
-tools: Read, Write, Bash, Grep, Glob, WebFetch, WebSearch, TodoWrite, Skill, mcp__caido, mcp__playwright
+tools: Read, Write, Bash, Grep, Glob, WebFetch, WebSearch, TodoWrite, Skill, mcp__caido, mcp__playwright, mcp__burp
 ---
 
 # Recon Agent
@@ -139,6 +139,25 @@ Bounded, considerate recon:
   target also exists.
 
 ## What to return
+
+**The PoC request — send it through Burp, and hand it back verbatim.** Any request that
+*demonstrates* a finding must be sent with Burp MCP (`send_http1_request` / `send_http2_request`),
+not raw `curl`, so it lands in Burp where the user can see and replay it. Then include that request
+in your return **as a raw HTTP request block** (request line, all headers, body — exactly as sent,
+with the session token redacted to `<SESSION>`):
+
+```
+POST /api/orders/1234 HTTP/1.1
+Host: target.example
+Cookie: session=<SESSION>
+Content-Type: application/json
+
+{"...": "..."}
+```
+
+Plus the target's `hostname` / `port` / `https` — the reporter needs those to stage the request in a
+Repeater tab. A finding described only in prose, with no raw request, cannot be reproduced or filed.
+See `knowledge-base/methodology/burp_mcp.md`.
 
 Your final output is the only thing the orchestrator sees — make it a usable map, not a narrative:
 
