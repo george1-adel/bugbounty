@@ -185,6 +185,9 @@ it + the Content-Type.
 - **Element switch** — if `<script>`/`<svg>` are blocked but `<img>`/`<a>` aren't, pivot to the allowed
   element and pull element-specific payloads from PortSwigger's cheat sheet.
 - **`javascript:` scheme / data URLs** — often unfiltered (a big topic in its own right).
+- **URI-scheme carrier + entity-colon + `/**/`** — `<object/data="javascript&colon;alert/**/(document.domain)">`:
+  the rarely-blocked `<object>`/`<embed>` tag carries the scheme, `&colon;` hides the `:`, and `/**/`
+  splits the keyword past the regex (bypassed CloudFront WAF — N45HT). See `waf_probes.txt`.
 - **Break the encoder** — fuzz URI-hex, double-URI-hex, unicode, double-encoding, special chars, and
   **null byte** to make the sanitizer emit the raw character (esp. a raw `"` in attribute context).
 - **Identify the WAF product** (CloudFront vs AWS WAF, etc.) and look up its known behavior.
