@@ -1,0 +1,23 @@
+# Targets — engagement registry (template)
+
+> Copy this file to `targets/TARGETS.md` on first use. That copy names live engagements, so it is
+> gitignored; this `.example` is the versioned shape.
+>
+> **There is no "active" target.** The orchestrator works the engagement the user names. This table
+> is memory across sessions — which engagements exist, where their workspace is, and whether they
+> are still open — not a queue and not a scope authority. `SCOPE.md` inside each workspace is the
+> only thing that authorizes touching anything.
+
+| company | workspace | program / platform | scope type | status | last touched |
+|---|---|---|---|---|---|
+<!-- example row (not data):
+| acme | /home/OFFA/hunt/acme/ | Acme BBP — HackerOne | wildcard *.acme.com | active | 2026-01-31 |
+-->
+
+`scope type` — one of: `single domain` · `wildcard / open scope` · `pre-defined list` ·
+`pre-collected subdomains`. It decides the Step-0 branch in `CLAUDE.md` (whether
+`subdomain-enum-agent` runs before `recon-agent`).
+
+`status` — `active` · `paused` · `closed` · `archived`. An engagement that is archived keeps its
+workspace; nothing here is deleted, because a target you return to in six months is cheaper to
+resume than to re-map.

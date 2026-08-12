@@ -12,7 +12,7 @@ allowed to write into `reports/` — that's deliberate, so a finding only counts
 you've actually filed it, never because someone summarized it in chat.
 
 **`reports/` and `reports/INDEX.md` are rooted in the engagement workspace the orchestrator names**
-(`/home/george/hunt/<company>/reports/…`), never in the repo. Every path below is relative to that
+(`/home/OFFA/hunt/<company>/reports/…`), never in the repo. Every path below is relative to that
 workspace.
 
 Only act on findings the orchestrator hands you as already validator-confirmed. If you're ever

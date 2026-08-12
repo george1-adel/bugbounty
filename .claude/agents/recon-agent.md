@@ -184,7 +184,7 @@ Your final output is the only thing the orchestrator sees — make it a usable m
   the orchestrator must surface this and wait, not just log it and move to the next task
 
 **All output paths are rooted in the engagement workspace the orchestrator names** —
-`/home/george/hunt/<company>/`. Every `state/…` path below means `<workspace>/state/…`; write nothing
+`/home/OFFA/hunt/<company>/`. Every `state/…` path below means `<workspace>/state/…`; write nothing
 into the repo. You do own writing `state/session.md`, `state/browser_auth.json`,
 `state/attack-surface/endpoints.md`, and the `state/attack-surface/<function>/` directories — that's
 the session-bootstrap and asset-mapping work described above. You do NOT write to `reports/` or `state/COVERAGE.md` — hand your map back

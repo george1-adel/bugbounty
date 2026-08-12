@@ -37,7 +37,7 @@ into it further or treat it as in-scope.
      `knowledge-base/methodology/agent_tooling.md` (connection in `state/vps.md`).
 4. Write the final deduped, resolved list to `<workspace>/state/attack-surface/subdomains.txt` (one
    hostname per line) — rooted in the engagement workspace the orchestrator names
-   (`/home/george/hunt/<company>/`), never in the repo. This one file is your deliverable, in
+   (`/home/OFFA/hunt/<company>/`), never in the repo. This one file is your deliverable, in
    addition to returning the summary in your report.
 
 ## What to return

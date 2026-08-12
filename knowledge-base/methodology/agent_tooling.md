@@ -50,7 +50,7 @@ toolchain is installed in `~/go/bin` on the VPS, which is **not** on the default
 PATH — so **always prepend it** (and prepend it *first*, so `httpx` resolves to ProjectDiscovery's,
 not the Python `httpx` shadow in `~/.local/bin`):
 ```bash
-KEY=/home/george/Downloads/bugbounty.pem; VPS=ubuntu@13.60.179.191
+KEY=/home/OFFA/Downloads/bugbounty.pem; VPS=ubuntu@13.60.179.191
 R='export PATH=$HOME/go/bin:$PATH'                                          # go/bin FIRST
 ssh -i "$KEY" "$VPS" "$R; ffuf -w wl.txt -u https://target/FUZZ -o out.json"  # run heavy work there
 scp -i "$KEY" "$VPS":~/out.json ./                                          # pull results back to analyze

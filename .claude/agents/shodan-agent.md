@@ -35,7 +35,7 @@ observation and never touched. Scope enforcement is yours first, not just the or
      own `vuln` flags and the exact `cpe` versions; and open/analyze the non-product IPs with the
      `agent-browser` skill for data leaks/exposures.
 4. Write all outputs under `<workspace>/state/recon/shodan/` (the engagement workspace the
-   orchestrator names — `/home/george/hunt/<company>/`), never in the repo.
+   orchestrator names — `/home/OFFA/hunt/<company>/`), never in the repo.
 
 ## What to return
 

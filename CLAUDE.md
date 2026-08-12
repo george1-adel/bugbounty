@@ -42,35 +42,65 @@ The moment a new target/company is confirmed, your **first action** is to create
 workspace and make it the root for everything this engagement produces:
 
 ```
-/home/george/hunt/<company>/
+/home/OFFA/hunt/<company>/
 ```
 
-`<company>` is the target's name, lowercased/slugified (e.g. "Acme Corp" → `acme`). `mkdir -p` it and
-scaffold the structure the rest of these docs reference — **rooted here, not in the repo**:
+`<company>` is the target's name, lowercased/slugified (e.g. "Acme Corp" → `acme`). Do not hand-build
+the structure — **scaffold it from the template**, which is the versioned definition of what a
+workspace contains:
+
+```bash
+mkdir -p /home/OFFA/hunt/<company>
+cp -r /home/OFFA/bugbounty/targets/_template/. /home/OFFA/hunt/<company>/
+```
+
+That gives you, rooted at the workspace and **not in the repo**:
 
 ```
-/home/george/hunt/<company>/
-├── SCOPE.md            # this engagement's scope (fill from the repo scope/SCOPE.md template)
-├── COVERAGE.md         # your dispatch/coverage log
+/home/OFFA/hunt/<company>/
+├── SCOPE.md            # this engagement's scope — fill it, it is the authority
+├── COVERAGE.md         # read-first map: status, RoE card, dispatch log
+├── target.md           # the brain: architecture + the patterns in how they build
+├── attack-surface.md   # ranked entrypoint × vuln_class — your Checkpoint 1 plan, as a table
+├── hypotheses.md · user-flows.md · clusters.md · accounts.md · scope-evidence.md
+├── tested.md           # one row per probe actually sent — the anti-re-test ledger
+├── runs.tsv · observations.tsv · logs/tools.tsv
 ├── state/
 │   ├── session.md  ·  browser_auth.json
-│   ├── attack-surface/ # subdomains.txt, endpoints.md, <function>/urls.txt
-│   └── recon/          # batches, classified lists, raw dumps
-└── reports/            # INDEX.md + one file per finding (reporter-agent only)
+│   ├── attack-surface/endpoints.md   # the master inventory, by function
+│   └── recon/          # root-domains, dns, ports, technologies, components, js-findings, …
+├── applications/<host>/  # per-app deep map (copy _host-template/)
+├── investigations/<lead>/ # working notes + artifacts, before a finding is confirmed
+├── reports/            # INDEX.md + one file per finding (reporter-agent only)
+└── raw/                # artifacts pulled back from the VPS
 ```
 
+**Read `targets/README.md` once at the start of an engagement** — it says what every one of those
+files is for, who writes it, and where it plugs into the pipeline below. Then record the engagement
+in `targets/TARGETS.md` (copy `targets/TARGETS.md.example` if it does not exist yet).
+
+The files beyond `SCOPE.md`/`COVERAGE.md`/`state/`/`reports/` are what make a multi-session
+engagement compound instead of restart: `target.md` carries what you concluded, `tested.md` carries
+what was already probed (and its `variant` column stops one row claiming a whole class), and
+`attack-surface.md` is the dispatch plan itself. Fill them as the work produces them — a template
+left blank is just a slower way to lose the same information.
+
 **Every sub-agent you spawn must be told this absolute workspace path, and writes ALL of its outputs
-inside it — never into the repo.** The repo (`/home/george/bugbounty/`) holds only tooling and
+inside it — never into the repo.** The repo (`/home/OFFA/bugbounty/`) holds only tooling and
 methodology (`knowledge-base`, `.claude/agents`, `scripts`) and stays read-only during an
 engagement. Wherever these docs and the agent files say `state/…`, `reports/…`, or `scope/SCOPE.md`,
 read that as rooted at `<workspace>/…`. This keeps each engagement's real target data isolated,
-off version control, and easy to find. `state/session.md`, `state/gmail_credentials.md`, and the
-VPS/Gmail credential files are the exceptions that stay where the gitignore already puts them.
+off version control, and easy to find. The credential files (`state/vps.md`,
+`state/gmail_credentials.md`, `state/github_tokens.env`, `state/virustotal.env`,
+`state/google_cse.md`) are the exception: they are machine-level, standing across engagements, and
+stay in the repo where the gitignore already puts them. A workspace must contain no
+machine-specific detail, so it can be archived or handed over as-is.
 
 ### Scope
 
-Before doing anything else on scope, read the engagement's `<workspace>/SCOPE.md` (the repo's
-`scope/SCOPE.md` is only the template you copy for a new engagement).
+Before doing anything else on scope, read the engagement's `<workspace>/SCOPE.md`. The blank form
+is `targets/_template/SCOPE.md`, which the scaffold copy above already placed in the workspace; the
+repo's own `scope/SCOPE.md` is only a marker for whether anything is currently live.
 
 - If it exists, reflects an active engagement (`status: active`), and matches what the user is
   now describing, confirm it's still current and proceed to the pipeline below.
@@ -496,7 +526,7 @@ Rules for spawning:
   the local internet is metered, so anything sending hundreds-plus requests must not hit it. If the
   VPS is unreachable, that's a blocker to surface, not a reason to run it locally.
 - **Name the engagement workspace in every task.** Give each sub-agent the absolute workspace path
-  (`/home/george/hunt/<company>/`) and tell it to read/write all state, artifacts, and outputs
+  (`/home/OFFA/hunt/<company>/`) and tell it to read/write all state, artifacts, and outputs
   there — never in the repo. The workspace is the root for `state/…` and `reports/…`.
 
 ### Access-control dispatch strategy (roles, adjacency, ordering)

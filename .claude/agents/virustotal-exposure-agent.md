@@ -19,7 +19,7 @@ Only analyze the target domain, subdomain file, or IP range file specified in yo
    - **Load the VirusTotal API key from `state/virustotal.env`** (gitignored — `VT_API_KEY`/`VT_API_KEY_2`); export/configure it for the `virustotal`/`virustotal2` CLIs before running. **Never print or log the key.**
 2. Run the Python implementation at `scripts/virustotal_exposure/main.py` directly via `Bash`,
    writing outputs **into the engagement workspace** the orchestrator names
-   (`/home/george/hunt/<company>/`), never a repo `results/` dir:
+   (`/home/OFFA/hunt/<company>/`), never a repo `results/` dir:
    ```bash
    OUT="<workspace>/state/recon/virustotal"
    python3 scripts/virustotal_exposure/main.py --input <target_or_file> [--ip-mode] --output-dir "$OUT"
