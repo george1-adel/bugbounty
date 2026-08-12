@@ -58,7 +58,10 @@ scp -i "$KEY" "$VPS":~/out.json ./                                          # pu
 Installed there: `subfinder httpx dnsx puredns shuffledns massdns ffuf nuclei katana gau gotator
 amass assetfinder findomain gospider unfurl anew cero waybackurls hakrawler qsreplace gf` (+ gf
 patterns in `~/.gf`), the XSS reflection pipeline `Gxss kxss dalfox`, the JS-mining stack `jsluice subjs trufflehog` (the
-JS-Miner equivalent), `byp4xx` (403/401 bypasser) + `~/tools-bypass403/bypass-403.sh`, `sqlmap` (+ `~/Atlas` tamper
+JS-Miner equivalent) plus **`sourcemapper`** (`-url`/`-jsurl`/`-dir` → reconstruct original TS/JS from a
+`.map`, output to `-output <dir>`) and **`metis`** (Arm's LLM code-review CLI, in `~/tools/metis-venv`,
+symlinked on PATH — run over the reconstructed source for secrets/sinks/auth logic; needs an LLM-provider
+key configured before use), `byp4xx` (403/401 bypasser) + `~/tools-bypass403/bypass-403.sh`, `sqlmap` (+ `~/Atlas` tamper
 suggester) for SQLi, the GraphQL kit `clairvoyance` + `~/graphw00f` + `~/graphql-cop` + `~/GraphQLmap`,
 the content-discovery kit `ffuf feroxbuster kr` + **SecLists at `~/SecLists`**, `wpscan` (WordPress),
 and `arjun uro` via pip. Run the tool

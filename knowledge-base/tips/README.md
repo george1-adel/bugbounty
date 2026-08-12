@@ -78,6 +78,15 @@ trigger exists on the target; heavy/dork/OOB steps run on the VPS / via dorks-ag
 - **Mobile APK mining** — `apkleaks -f app.apk` → URIs/endpoints/secrets.
 - **GitHub creds regex** — `ssh://.*:.*@.*target\.com`, `ftp://.*:.*@.*target\.com`.
 
+### JS analysis / source maps
+- **Source maps are a goldmine — unpack them, then static-analyze the TS.** applies when: a JS bundle
+  ships (or leaks) a `//# sourceMappingURL=….map` (Angular/Next/React apps often expose them) — try:
+  `sourcemapper -url https://t/app.js.map -output ./src` (or `-jsurl https://t/app.js` to follow the
+  `sourceMappingURL`, or `-dir maps/` for a folder) to reconstruct the original TypeScript tree, then
+  run `metis` over that source for hardcoded secrets / dangerous sinks / auth logic. (`arm/metis`,
+  `denandz/sourcemapper` — both on the VPS, see `../methodology/agent_tooling.md`. Complements
+  `jsluice`, which mines the minified bundle directly. Intigriti tip.)
+
 ### Supply chain
 - **Dependency Confusion → RCE (P1).** From JS analysis (`jsluice`), collect internal **npm** package
   names referenced in the app's JS; check if any is **unclaimed on npm**; if so, claim it
