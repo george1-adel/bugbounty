@@ -51,9 +51,13 @@ scaffold the structure the rest of these docs reference — **rooted here, not i
 ```
 /home/george/hunt/
 ├── INDEX.md                # PORTFOLIO ledger — every company, status, last-touched, phase reached
+├── _learnings/
+│   └── candidates.md       # Tier-2 GENERAL learning candidates (promoted only via /learn-review)
 └── <company>/
     ├── SCOPE.md            # this engagement's scope (fill from the repo scope/SCOPE.md template)
     ├── COVERAGE.md         # dispatch LEDGER — one row per dispatch, status written BEFORE + AFTER each spawn
+    ├── LEARNINGS.md        # Tier-1 TARGET-SCOPED learnings (mistakes/positives/quirks — never edits core)
+    ├── scenarios/          # reusable multi-step attack scenarios tailored to THIS target
     ├── state/
     │   ├── session.md  ·  browser_auth.json
     │   ├── agents/         # one live progress file per dispatched sub-agent (crash-durable checkpoints)
@@ -99,6 +103,30 @@ throwing away the sub-agents' work. Enforce it on every engagement:
 If **Obsidian MCP** is connected (see the "Obsidian mirror" section near the end), *also* mirror the
 ledger and per-company status into the vault via the MCP for a browsable, linked view — but the on-disk
 markdown is always the source of truth; **never depend on Obsidian being up** (during a crash it isn't).
+
+### Self-learning — targets teach the workspace, only the user teaches the methodology
+
+The project learns from mistakes (false positives, blocked payloads, dead-ends) and positives (working
+scenarios, bypasses) — but under a hard boundary: **a lesson from one target must never silently rewrite
+the general methodology.** Full spec in `knowledge-base/methodology/learning_system.md`. Two tiers:
+
+- **Tier-1 (target-scoped)** → write to `<workspace>/LEARNINGS.md` (and `scenarios/` for reusable
+  multi-step chains tailored to this app). Harvest these from sub-agent returns and `state/agents/*`
+  checkpoints during and at the end of the engagement — tag each `mistake` / `positive` / `scenario`
+  with the concrete detail. **On resume/dispatch, read `LEARNINGS.md` and fold the relevant items into
+  the plan and each agent's task, scoped to THIS target only.** Tier-1 is additive and isolated: it
+  **never** edits a `knowledge-base/**` skill or `CLAUDE.md`. A scenario for target A stays with A.
+- **Tier-2 (general, candidate only)** → when a lesson looks genuinely target-*independent* (a recurring
+  FP pattern across **multiple** targets, a new technique, a methodology/tooling gap), ALSO append a
+  one-line candidate to `/home/george/hunt/_learnings/candidates.md` (lesson · why it generalizes ·
+  source target · suggested destination). **You may only append the candidate — never edit the
+  destination `knowledge-base/**` or `CLAUDE.md` file yourself.** Promotion is human-gated: the user runs
+  **`/learn-review`**, which reads `candidates.md` (and claude-reflect's typed-correction queue) and,
+  only with the user's explicit per-item approval, writes the generalized lesson into the right file.
+  This respects the standing rule — the user authors vulnerability-methodology content; you propose
+  structure and candidates.
+
+The default is always Tier-1. When in doubt, keep a learning in the workspace; do not promote.
 
 ### Scope
 
