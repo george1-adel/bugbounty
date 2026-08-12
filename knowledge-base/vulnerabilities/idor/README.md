@@ -206,24 +206,6 @@ Start with the cheapest / lowest-noise and escalate:
 6. Combine two or three tricks when single tests fail.
 7. Log request + response (status + body snippet) — that's your PoC.
 
-### طرق تجاوز الـ Object Level Authorization — مرجع سريع
-
-| التقنية | مثال |
-|---|---|
-| **إضافة Parameter** | `GET /api_v1/messages`→401 vs `?user_id=victim_uuid`→200 |
-| **HTTP Parameter Pollution** | `?user_id=ATTACKER_ID&user_id=VICTIM_ID` |
-| **Array pollution** | `?user_id=YOUR_ID[]&user_id=VICTIM_ID[]` |
-| **إضافة `.json`** (Ruby apps) | `/user_data/2341`→401 vs `/user_data/2341.json`→200 |
-| **API Version قديمة** | `/v3/users_data/1234`→403 vs `/v1/users_data/1234`→200 |
-| **تغليف الـ ID في Array** | `{"id":111}` → `{"id":[111]}` |
-| **تغليف الـ ID في JSON Object** | `{"id":111}` → `{"id":{"id":111}}` |
-| **JSON Parameter Pollution** | `{"user_id":<legit_id>,"user_id":<victim_id>}` |
-| **Wildcard** | جرب `*` بدل الـ ID (نادر، لكن أحياناً بيشتغل) |
-| **Numeric ID enumeration** | اختبر مدى واسع من الأرقام — مش تخمين عشوائي |
-| **تبديل مسار الـ Role** | `/api/users/myinfo` → `/api/admins/myinfo` |
-| **تغيير HTTP Method** | GET → POST → PUT |
-| **Encoded-space trick** | `/projects/99`→403 vs `/projects/99%20`→200 |
-| **أداة:** Burp Extension **Autorize** | أتمتة الفحص بجلسات مختلفة |
 
 ## Exploitation & Validation
 

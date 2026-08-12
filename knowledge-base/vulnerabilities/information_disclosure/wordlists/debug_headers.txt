@@ -1,0 +1,14 @@
+# Response headers that leak debug state, backend routing, or version info.
+# Dump response headers on any authenticated endpoint and check for these.
+# Version banners alone are usually LOW — chain to a CVE before scoring higher.
+
+X-Debug-Token
+X-Debug-Info
+Server
+X-Powered-By
+X-Request-Id
+X-Correlation-Id
+X-Backend-Server
+X-Runtime
+X-Version
+X-Build-Version

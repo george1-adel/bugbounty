@@ -1,6 +1,5 @@
 ---
-name: dependency-cve-agent
-model: sonnet
+name: dependency-agent
 description: Tests specific dependencies/components (and their manifest files) for Known-CVE Dependency / Supply-Chain (SCA) — a target running a dependency/component with a known, publicly disclosed vulnerability. The orchestrator gives this agent a concrete list of dependencies/components (and their manifest files) to test — it does not go looking for its own targets.
 tools: Read, Bash, WebFetch, WebSearch, Grep, Glob, TodoWrite, Skill
 ---

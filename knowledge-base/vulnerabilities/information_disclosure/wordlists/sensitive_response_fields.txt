@@ -1,0 +1,45 @@
+# Field names that should never appear in an API response.
+# Used by scripts/api_response_audit.py as the sensitive-field-name check.
+# Grep responses for these as quoted keys ("password", 'password') to avoid substring noise.
+
+# --- credentials / auth material ---
+password
+password_hash
+salt
+secret
+token
+access_token
+refresh_token
+api_key
+private_key
+session_id
+mfa_secret
+pin
+
+# --- PII ---
+ssn
+social_security
+date_of_birth
+bank_account
+routing_number
+tax_id
+
+# --- financial ---
+credit_card
+card_number
+cvv
+salary
+
+# --- internal / operational ---
+internal_id
+internal_notes
+debug
+trace
+stack_trace
+created_by_ip
+last_login_ip
+
+# --- nested-user-object tells (check /orders, /comments, /reviews, /transactions, /team/members) ---
+mfa_enabled
+phone_number
+address

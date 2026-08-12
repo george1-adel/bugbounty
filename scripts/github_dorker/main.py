@@ -25,6 +25,7 @@ from .models import (
     SecretCandidate,
     SecretClassification,
     TargetConfig,
+    TargetRelationship,
     ValidationStatus,
 )
 from .ownership import OwnershipVerifier

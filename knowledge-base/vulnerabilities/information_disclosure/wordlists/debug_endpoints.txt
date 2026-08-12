@@ -1,0 +1,13 @@
+# Debug / introspection / status endpoints that leak internal state.
+# Probe for status code, then READ THE BODY — the leak is the content, not the 200.
+
+/debug
+/__debug__
+/debugbar
+/_debug_toolbar
+/.well-known/debug
+/actuator
+/actuator/info
+/actuator/env
+/actuator/health
+/error
