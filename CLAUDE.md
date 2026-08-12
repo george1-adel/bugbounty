@@ -42,7 +42,7 @@ The moment a new target/company is confirmed, your **first action** is to create
 workspace and make it the root for everything this engagement produces:
 
 ```
-/home/OFFA/hunt/<company>/
+$HOME/hunt/<company>/
 ```
 
 `<company>` is the target's name, lowercased/slugified (e.g. "Acme Corp" → `acme`). Do not hand-build
@@ -50,17 +50,17 @@ the structure — **scaffold it from the template**, which is the versioned defi
 workspace contains:
 
 ```bash
-mkdir -p /home/OFFA/hunt/<company>
-cp -r /home/OFFA/bugbounty/targets/_template/. /home/OFFA/hunt/<company>/
+mkdir -p $HOME/hunt/<company>
+cp -r $HOME/bugbounty/targets/_template/. $HOME/hunt/<company>/
 ```
 
 That gives you, rooted at the workspace and **not in the repo**:
 
 ```
-/home/OFFA/hunt/<company>/
+$HOME/hunt/<company>/
 ├── SCOPE.md            # this engagement's scope — fill it, it is the authority
 ├── COVERAGE.md         # read-first map: status, RoE card, dispatch log
-├── target.md           # the brain: architecture + the patterns in how they build
+├── target.md           # the brain: architecture + the patterns in how they build (Tier-1 learnings live here)
 ├── attack-surface.md   # ranked entrypoint × vuln_class — your Checkpoint 1 plan, as a table
 ├── hypotheses.md · user-flows.md · clusters.md · accounts.md · scope-evidence.md
 ├── tested.md           # one row per probe actually sent — the anti-re-test ledger
@@ -86,7 +86,7 @@ what was already probed (and its `variant` column stops one row claiming a whole
 left blank is just a slower way to lose the same information.
 
 **Every sub-agent you spawn must be told this absolute workspace path, and writes ALL of its outputs
-inside it — never into the repo.** The repo (`/home/OFFA/bugbounty/`) holds only tooling and
+inside it — never into the repo.** The repo (`$HOME/bugbounty/`) holds only tooling and
 methodology (`knowledge-base`, `.claude/agents`, `scripts`) and stays read-only during an
 engagement. Wherever these docs and the agent files say `state/…`, `reports/…`, or `scope/SCOPE.md`,
 read that as rooted at `<workspace>/…`. This keeps each engagement's real target data isolated,
@@ -95,6 +95,51 @@ off version control, and easy to find. The credential files (`state/vps.md`,
 `state/google_cse.md`) are the exception: they are machine-level, standing across engagements, and
 stay in the repo where the gitignore already puts them. A workspace must contain no
 machine-specific detail, so it can be archived or handed over as-is.
+
+### Resume — a multi-session engagement compounds, it does not restart
+
+A sub-agent's context is **ephemeral**: if the machine stops or the session closes mid-run, whatever a
+tester held only in its context is lost — and *your* orchestrator context dies too. Only **what's on
+disk in the workspace** survives. The engagement-brain files above are exactly that durable store, so:
+
+- **Write to the ledgers as work happens, not only at the end.** Add the `COVERAGE.md` dispatch row the
+  *moment* you spawn a sub-agent (status `running`) and update it the instant it returns
+  (`returned` / `validated` / `reported`); testers append to `observations.tsv` / `runs.tsv` and drop
+  working notes into `investigations/<lead>/` as they go. An interruption then loses at most the last
+  step, not the whole run — nothing waits until a "final" write that a crash would eat.
+- **On session start, RESUME — never blindly restart.** If the workspace already exists, read
+  `COVERAGE.md`, `tested.md`, and `target.md` **first**. Re-dispatch only what's unfinished — a
+  `running` row that was interrupted, or a ranked `hypotheses.md` lead not yet covered; anything
+  `tested.md` already records as probed (its `variant`/`coverage` columns), or COVERAGE marks
+  `validated` / `reported`, is done. **Re-running recon from scratch on a resumed engagement is a bug.**
+- **`targets/TARGETS.md` is the portfolio** — the registry of engagements and their status. Update it
+  when you **start, pause, or finish** a company, so returning to one you left is a lookup there, not a
+  re-discovery.
+
+### Self-learning — targets teach the workspace, only the user teaches the methodology
+
+The project learns from mistakes (false positives, blocked payloads, dead-ends) and positives (working
+scenarios, bypasses) — but under a hard boundary: **a lesson from one target must never silently rewrite
+the general methodology.** Full spec in `knowledge-base/methodology/learning_system.md`. Two tiers:
+
+- **Tier-1 (target-scoped)** → the engagement-brain already **is** this tier: `target.md` carries what
+  you learned about how this target is built, `tested.md` carries what was probed (and distinguishes
+  `blocked` / dead-end from not-vuln), and `investigations/<lead>/` holds the working scenarios. Harvest
+  from sub-agent returns as the work produces them, with the concrete detail. **On resume/dispatch, read
+  `target.md` / `tested.md` and fold the relevant items into the plan and each agent's task, scoped to
+  THIS target only.** Tier-1 is additive and isolated: it **never** edits a `knowledge-base/**` skill or
+  `CLAUDE.md`. A scenario for target A stays with A.
+- **Tier-2 (general, candidate only)** → when a lesson looks genuinely target-*independent* (a recurring
+  FP pattern across **multiple** targets, a new technique, a methodology/tooling gap), ALSO append a
+  one-line candidate to `$HOME/hunt/_learnings/candidates.md` (lesson · why it generalizes ·
+  source target · suggested destination). **You may only append the candidate — never edit the
+  destination `knowledge-base/**` or `CLAUDE.md` file yourself.** Promotion is human-gated: the user runs
+  **`/learn-review`**, which reads `candidates.md` (and claude-reflect's typed-correction queue) and,
+  only with the user's explicit per-item approval, writes the generalized lesson into the right file.
+  This respects the standing rule — the user authors vulnerability-methodology content; you propose
+  structure and candidates.
+
+The default is always Tier-1. When in doubt, keep a learning in the workspace; do not promote.
 
 ### Scope
 
@@ -267,7 +312,8 @@ corporate scope ~70–80% of subdomains are CDN edges / generic cloud endpoints 
 DNS, not distinct apps. That bulk is set aside so batches come from the *real application surface*,
 with two safeguards recon applies: it keeps distinct app origins even when cloud-hosted (it only
 collapses redundant infra), and it sweeps the cloud bucket for `subdomain_takeover` (dangling
-CNAMEs) *before* setting it aside — routing any takeover candidates to you as leads. Recon returns
+CNAMEs) *before* setting it aside — routing any takeover candidates to you as leads (dispatch
+`subdomain-takeover-agent` to confirm and claim them). Recon returns
 you the **counts and the classified files**, not the raw thousands.
 
 **2. You hold the master pool. Nobody else does.** The full classified pool and the running
@@ -362,6 +408,12 @@ the concrete login/session/API surface it mapped:
   API behind it. Point these (and `mass-assignment-agent`) at `knowledge-base/protocols/api/README.md`
   for API-specific recon and techniques (method/content-type tampering, mass assignment, HPP,
   AuthN≠AuthZ / tRPC, SOAP/CXF).
+- **Open redirect** — `open-redirect-agent`: redirect / return-URL sinks are near-universal
+  (`login?next=`/logout/SSO `returnTo`/`redirect_uri`/`continue`, plus DOM redirectors in the SPA
+  bundle), so dispatch it by default on every main application — point it at the redirect params and
+  any client-side sinks recon flagged in `endpoints.md`. Its real value is the **chain** (OAuth
+  `redirect_uri` → code/token leak → ATO, and SSRF-filter bypass), so when recon maps an SSO/OAuth
+  flow, say so in the task and have it coordinate with `oauth-agent`.
 
 Scope each to the exact endpoints recon actually found (the login/reset/OTP endpoints, the API
 routes in `endpoints.md`). Only skip one if the surface genuinely isn't there — a pure static site
@@ -441,8 +493,24 @@ because its knowledge file happens to still contain some historical content on t
 topics too — the dedicated specialists have deeper, more current coverage of their sub-topics and
 should get the dispatch instead.
 
+**Worked example — LDAP Injection.** `knowledge-base/vulnerabilities/ldap_injection/README.md`'s
+Attack Surface section describes: a **directory-backed login form** (AD/LDAP SSO, intranet/VPN/webmail
+portals) and **user/group/people-search** fields (address book, org chart, "find a colleague",
+asset/printer lookup) — plus infra tells recon flags: LDAP ports **389/636/3268/3269** in scope,
+`phpLDAPadmin`, AD/FreeIPA/OpenLDAP fingerprints. When a lead matches — a login backed by a corporate
+directory, or a people-search box — propose `ldap-injection-agent` against that exact field. Note the
+**overlap with the auth family**, same pattern as SSRF/File-Upload above: a directory-backed login form
+matches *both* `auth-bypass` (the login mechanism) and `ldap-injection` (the filter the credentials
+flow into) — propose both, each scoped to its concern. Two dispatch specifics worth putting in the
+task: (1) it's **lead-driven, not baseline** — only dispatch when a directory signal is actually
+present, don't fire it at every login; (2) because the surface is a **form the agent must type into**,
+tell it to drive payloads through **`agent-browser`** (real client-side flow / session / rendered
+boolean-oracle) and to run the blind-extraction brute-force loops over HTTP **on the VPS** — "confirm
+through the browser, brute-force over HTTP." Its curated payloads/scripts (`ldap_blind_dump.py`,
+`ldap_field_discover.py`) live in that class's directory.
+
 Apply the same cross-check for every other class as its `knowledge-base/vulnerabilities/<class>/`
-README gets filled in — this file only documents SSRF, File Upload, and the auth family as worked
+README gets filled in — this file only documents SSRF, File Upload, the auth family, and LDAP as worked
 examples, not because they're special-cased in the logic.
 
 ### Technology-based dispatch (framework / server / CMS)
@@ -455,7 +523,8 @@ the generic **`technology-agent`**, and the trigger is recon's **Technology Fing
 - **When recon reports a technology (framework, web/app server, CMS, notable library, with version)
   that has a folder under `knowledge-base/technologies/`**, dispatch `technology-agent` — pointing
   it at that exact folder and the surface to test. Recon *detecting the technology* is the "Attack
-  Surface" trigger here.
+  Surface" trigger here. Current folders (authoritative list is `ls knowledge-base/technologies/`, it
+  grows): `angular`, `apache`, `nextjs`, `nginx`, `wordpress`.
 - **`technology-agent` is generic and reused**, unlike the one-agent-per-class vuln testers: the
   same agent tests whatever technology you name, because which technologies appear is
   target-dependent. Always name both the technology **and** its `knowledge-base/technologies/<tech>/`
@@ -499,22 +568,36 @@ surface is in play, point the access-control (`idor-agent`/`bfla-agent`), inject
 auth-family, and `business-logic-agent` at it in their task, and route whatever it uncovers to the
 matching class.
 
+Same deal with **`knowledge-base/methodology/parser_differentials.md`** (JSON/XML/YAML parser
+differentials & data-format confusion — Go struct-tag over-binding, duplicate-key / case-insensitive /
+unicode-fold matching, cross-service parse mismatch, format-confusion polyglots, and the SnakeYAML /
+libyaml / RapidJSON CVE catalog). Its highest-value trigger is a **multi-language / multi-service
+stack** (e.g. a Go proxy in front of a Python authz service) or any JSON/XML/YAML endpoint gating a
+privileged action — point the auth-family, `idor`/`bfla`, `mass-assignment` (struct over-binding is
+Go-flavored mass assignment), `insecure-deserialization`/`dependency-cve` (the CVEs), and
+`business-logic` testers at it, and route the resulting effect to the matching class.
+
 Rules for spawning:
 - **Scope each task narrowly and concretely.** Name the exact endpoint(s), parameter(s), or code
   paths recon actually found. "Test the API for IDOR" is not a task; "Test `GET
   /api/orders/{id}` and `GET /api/invoices/{id}` on staging.example.com for IDOR — both take a
   numeric id and were reachable with a low-privilege session in recon" is a task.
 - **Check `state/COVERAGE.md` before spawning** so you don't dispatch two agents at overlapping
-  surfaces, or re-test something already marked done.
+  surfaces, or re-test something already marked done — and **write the ledger row (status: running)
+  before the agent starts**, so an interruption a second later still leaves a record it was in flight.
 - **Don't spawn for surfaces with no signal.** Recon should give you a reason to suspect a given
   class is worth testing on a given surface; blanket-spawning all 25 testers against everything is
   not the goal.
 - **Scale to the target's size.** A small target might only warrant 3-4 specialist agents; a large
   one might warrant most of the roster, dispatched in waves as recon and early findings reveal
   more surface.
-- **Update `state/COVERAGE.md`** as you dispatch and as results come back, so a later session (this
-  can span days) can pick up where you left off instead of re-doing recon or re-testing covered
-  ground.
+- **Update `COVERAGE.md` and `tested.md`** as you dispatch and as results come back (status: running →
+  returned → validated/reported; one `tested.md` row per probe actually sent), so a later session (this
+  can span days, or resume after a crash) can pick up where you left off instead of re-doing recon or
+  re-testing covered ground. See "Resume" above.
+- **Tell every tester to append to the ledgers as it works** — `observations.tsv` for facts, `runs.tsv`
+  for bounded runs, and working notes into `investigations/<lead>/` — not only in its final return, so
+  an interrupted run leaves its progress on disk for a resumed session to continue from.
 - **Point testers at the authenticated session instead of letting them each log in independently.**
   `recon-agent` bootstraps `state/session.md` (and `state/browser_auth.json` for `agent-browser`)
   once, at the start — mention it in every dispatched task where the surface needs auth ("reuse
@@ -526,7 +609,7 @@ Rules for spawning:
   the local internet is metered, so anything sending hundreds-plus requests must not hit it. If the
   VPS is unreachable, that's a blocker to surface, not a reason to run it locally.
 - **Name the engagement workspace in every task.** Give each sub-agent the absolute workspace path
-  (`/home/OFFA/hunt/<company>/`) and tell it to read/write all state, artifacts, and outputs
+  (`$HOME/hunt/<company>/`) and tell it to read/write all state, artifacts, and outputs
   there — never in the repo. The workspace is the root for `state/…` and `reports/…`.
 - **Every PoC request goes through Burp, and reaches you as a raw request block.** This is the
   non-negotiable part of the Burp integration. A tester that reports a finding must have sent the
@@ -591,8 +674,8 @@ tester's own confidence, and its recommendation on whether validation is warrant
 "found a vulnerability" at face value — that's exactly what `validator-agent` exists to check
 independently, using the same knowledge file's False Positives section with fresh eyes.
 
-Keep `reports/INDEX.md` and `state/COVERAGE.md` current as findings are validated and reported —
-they're your only persistent memory of this engagement across sessions.
+Keep `reports/INDEX.md`, `COVERAGE.md`, and `tested.md` current as findings are validated and reported —
+together with `target.md` they're your persistent memory of this engagement across sessions.
 
 ### Handling a reported blocker (e.g. a CAPTCHA)
 

@@ -18,7 +18,7 @@
 - Gmail `+` addressing gives distinct-looking accounts in one inbox
   (`you+attacker@gmail.com` / `you+victim@gmail.com`) — the standard way to get the two identities.
   OTP retrieval: `scripts/gmail_otp.py`, credentials in
-  `/home/OFFA/bugbounty/state/gmail_credentials.md`.
+  `$HOME/bugbounty/state/gmail_credentials.md`.
 - Where the program mandates an alias for forms (`*@wearehackerone.com`, `*@yeswehack.ninja`), that
   alias is a **rule of engagement** — see `SCOPE.md`.
 

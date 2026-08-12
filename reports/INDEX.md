@@ -6,7 +6,7 @@ filing a new report, and by the orchestrator to assemble the Checkpoint 2 / fina
 **No reports filed. There is no active engagement.**
 
 From the next engagement on, reports live in the engagement's own workspace
-(`/home/OFFA/hunt/<company>/reports/`, scaffolded from `targets/_template/`), not here.
+(`$HOME/hunt/<company>/reports/`, scaffolded from `targets/_template/`), not here.
 
 | Date | Target | Vuln Class | Severity | File | Status |
 |------|--------|-----------|----------|------|--------|

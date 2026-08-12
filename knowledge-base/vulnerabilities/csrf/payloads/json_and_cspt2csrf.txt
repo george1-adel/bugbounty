@@ -1,0 +1,48 @@
+# JSON CSRF, client-side CSRF / CSPT2CSRF, and browser-to-localhost CSRF.
+
+# ============ JSON CSRF (no preflight) ============
+# Full PoC in poc_templates.html #4. Key ideas:
+#  - HTML form with enctype="text/plain" + a split input name/value -> valid JSON body, no preflight.
+#  - history.pushState("", "", "/anything@account.example.com") to pass a Referer/Origin domain-confusion check.
+#  - If XMLHttpRequest with Content-Type: application/json is required and triggers preflight, first try
+#    the text/plain form; JSON CSRF is only possible when the server processes the body without a
+#    strict application/json + custom-header gate.
+
+
+# ============ Client-side CSRF / CSPT2CSRF ============
+# The frontend builds an AUTHENTICATED same-origin request from attacker-controlled input that reaches a
+# fetch()/XHR PATH sink. Because the final request is same-origin: SameSite cookies send, the frontend
+# attaches CSRF headers/bearer for you, and Origin/Referer look legitimate. Works when classic
+# cross-site form CSRF fails (bearer-token / custom-header auth).
+
+# Hunting:
+#  - Instrument fetch/XHR (eval-villain) and grep client code / built assets for path building from:
+#      location.search, location.hash, path segments, postMessage, localStorage, imported JSON/config.
+#  - Look for traversal reaching the path: ../  %2e%2e/  encoded slashes  attacker-controlled full path.
+#  - Chain: a controlled GET sink that feeds data into a SECOND state-changing (POST/PUT/DELETE) sink.
+#  - Review SPAs that parse imported dashboards/themes/config and concatenate fields into API paths.
+
+# Upload gadget -> CSPT2CSRF (file passes server validation but is valid JSON to the frontend):
+{"aaa":"WEBP","_id":"../../../../admin/users/promote"}
+{ "id": "../CSPT_PAYLOAD", "%PDF": "1.4" }
+#  - shape 1 abuses validators that only check WEBP magic bytes at a fixed offset.
+#  - shape 2 abuses PDF checks that only require %PDF near the start.
+#  - viewing/importing the uploaded file triggers the same-origin CSRF.
+
+# Tooling: CSPTBurpExtension (correlate client-controlled sources with request-path sinks),
+#          eval-villain (instrument fetch/XHR sinks). Confirm in a real browser.
+
+
+# ============ Browser-to-localhost / local-service CSRF ============
+# Desktop agents, update daemons, browser helpers, wallets, IDE/dev servers, routers, admin panels bind
+# HTTP APIs to 127.0.0.1 / localhost / 0.0.0.0 / RFC1918 and trust "only the local user can reach this."
+# Weak points: permissive/substring Origin checks; no token (loopback assumed safe); JSON endpoints that
+# also accept text/plain; loopback-alias quirks.
+
+# Minimal probe (from an attacker page the victim visits):
+fetch("http://127.0.0.1:53000/asus/v1.0/Reboot", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ Event: [{ Cmd: "Reboot" }] })
+})
+# Try loopback aliases (127.0.0.1, localhost, 0.0.0.0, [::1], 127.1, decimal/hex) and text/plain content-type.

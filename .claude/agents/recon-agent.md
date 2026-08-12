@@ -46,7 +46,9 @@ thing you run is technology-detection tooling (`whatweb`, `webanalyze`/wappalyze
 `httpx -tech-detect`, favicon-hash, header/cookie/error-page signatures) to identify the
 framework / web-app server / CMS / notable libraries **and versions**. Surface these immediately and
 prominently: any technology that has a `knowledge-base/technologies/<tech>/` folder is a direct
-dispatch trigger for `technology-agent`. You can't spawn it (single-hop — the orchestrator does), so
+dispatch trigger for `technology-agent`. **`ls knowledge-base/technologies/` is the authoritative
+list** (currently: `angular`, `apache`, `nextjs`, `nginx`, `wordpress`) — check it rather than
+relying on memory, since folders get added. You can't spawn it (single-hop — the orchestrator does), so
 your job is to hand the identified technology + version back clearly and early so `technology-agent`
 gets pointed at it right away. Then continue with auth bootstrap and mapping below.
 
@@ -172,7 +174,9 @@ Your final output is the only thing the orchestrator sees — make it a usable m
   each (`CLAUDE.md` → "Multiple main applications"), so it needs this call from you.
 - **Technology stack**: frameworks, libraries+versions, CMS, web/app server, cloud provider
   signals. **Flag each technology that has a `knowledge-base/technologies/<tech>/` folder as an
-  explicit dispatch lead** for `technology-agent` (with the version and how you confirmed it) — this
+  explicit dispatch lead** for `technology-agent` (with the version and how you confirmed it) — check
+  `ls knowledge-base/technologies/` for the authoritative set (currently `angular`, `apache`,
+  `nextjs`, `nginx`, `wordpress`); a fingerprinted tech with *no* folder is still worth surfacing. This
   is the trigger for technology-based testing, see the Technology Fingerprinting section of
   `knowledge-base/reconnaissance/attack_surface_mapping.md`.
 - **Auth flows**: how login/session/API-key auth works, where tokens live, any multi-tenancy or
@@ -203,8 +207,17 @@ Your final output is the only thing the orchestrator sees — make it a usable m
   the orchestrator must surface this and wait, not just log it and move to the next task
 
 **All output paths are rooted in the engagement workspace the orchestrator names** —
-`/home/OFFA/hunt/<company>/`. Every `state/…` path below means `<workspace>/state/…`; write nothing
+`$HOME/hunt/<company>/`. Every `state/…` path below means `<workspace>/state/…`; write nothing
 into the repo. You do own writing `state/session.md`, `state/browser_auth.json`,
 `state/attack-surface/endpoints.md`, and the `state/attack-surface/<function>/` directories — that's
 the session-bootstrap and asset-mapping work described above. You do NOT write to `reports/` or `state/COVERAGE.md` — hand your map back
 to the orchestrator in your final output, which owns updating that shared dispatch-tracking state.
+
+## Checkpointing — write progress to disk as you go (crash-durable)
+
+Your context is ephemeral: if the machine stops mid-run, anything only in your head is lost and your
+work would restart from zero. So **checkpoint continuously into the engagement-brain**, not just in your
+final return: append facts to `<workspace>/observations.tsv`, bounded runs to `<workspace>/runs.tsv`, and
+drop working notes/artifacts for any promising lead into `<workspace>/investigations/<lead>/` **as you
+find them**. Use the absolute workspace path the orchestrator gave you. This is what lets a later (or
+post-crash) session resume your work instead of repeating it — it matters as much as your final return.

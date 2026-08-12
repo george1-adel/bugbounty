@@ -65,6 +65,11 @@ to `../vulnerabilities/idor/` write-side or the injection classes.)
 
 ## 3. JSON Injection (deserializer ≠ serializer)
 
+> For the deeper parser-layer version of this — Go struct-tag over-binding, case-insensitive /
+> unicode-fold key matching, cross-**service** (Go-proxy vs Python-authz) mismatch, JSON/XML/YAML
+> format-confusion polyglots, and the SnakeYAML/libyaml/RapidJSON CVEs — see the sibling reference
+> [[parser_differentials]].
+
 When a JSON body passes through two parsers, make them read different keys/values:
 - **Duplicate keys** — `{"test":"user","test":"admin"}` — front-end trusts the first, back-end uses
   the second (or vice-versa). Great for `{"user_id":"me","user_id":"victim"}` / `{"role":"user","role":"admin"}`.

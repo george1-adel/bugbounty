@@ -37,7 +37,7 @@ into it further or treat it as in-scope.
      `knowledge-base/methodology/agent_tooling.md` (connection in `state/vps.md`).
 4. Write the final deduped, resolved list to `<workspace>/state/attack-surface/subdomains.txt` (one
    hostname per line) — rooted in the engagement workspace the orchestrator names
-   (`/home/OFFA/hunt/<company>/`), never in the repo. This one file is your deliverable, in
+   (`$HOME/hunt/<company>/`), never in the repo. This one file is your deliverable, in
    addition to returning the summary in your report.
 
 ## What to return
@@ -51,3 +51,12 @@ into it further or treat it as in-scope.
 
 Do not test, fingerprint, or map anything beyond producing this list. Do not spawn other agents —
 you don't have the tool for it, and this is a deliberately narrow, single-purpose agent.
+
+## Checkpointing — write progress to disk as you go (crash-durable)
+
+Your context is ephemeral: if the machine stops mid-run, anything only in your head is lost and your
+work would restart from zero. So **checkpoint continuously into the engagement-brain**, not just in your
+final return: append facts to `<workspace>/observations.tsv`, bounded runs to `<workspace>/runs.tsv`, and
+drop working notes/artifacts for any promising lead into `<workspace>/investigations/<lead>/` **as you
+find them**. Use the absolute workspace path the orchestrator gave you. This is what lets a later (or
+post-crash) session resume your work instead of repeating it — it matters as much as your final return.

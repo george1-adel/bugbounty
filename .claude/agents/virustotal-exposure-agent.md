@@ -19,7 +19,7 @@ Only analyze the target domain, subdomain file, or IP range file specified in yo
    - **Load the VirusTotal API key from `state/virustotal.env`** (gitignored — `VT_API_KEY`/`VT_API_KEY_2`); export/configure it for the `virustotal`/`virustotal2` CLIs before running. **Never print or log the key.**
 2. Run the Python implementation at `scripts/virustotal_exposure/main.py` directly via `Bash`,
    writing outputs **into the engagement workspace** the orchestrator names
-   (`/home/OFFA/hunt/<company>/`), never a repo `results/` dir:
+   (`$HOME/hunt/<company>/`), never a repo `results/` dir:
    ```bash
    OUT="<workspace>/state/recon/virustotal"
    python3 scripts/virustotal_exposure/main.py --input <target_or_file> [--ip-mode] --output-dir "$OUT"
@@ -44,3 +44,12 @@ Only analyze the target domain, subdomain file, or IP range file specified in yo
 - **Output Files Written**: locations of files created under `<workspace>/state/recon/virustotal/`
 
 Do not file a report yourself. Do not spawn other agents.
+
+## Checkpointing — write progress to disk as you go (crash-durable)
+
+Your context is ephemeral: if the machine stops mid-run, anything only in your head is lost and your
+work would restart from zero. So **checkpoint continuously into the engagement-brain**, not just in your
+final return: append facts to `<workspace>/observations.tsv`, bounded runs to `<workspace>/runs.tsv`, and
+drop working notes/artifacts for any promising lead into `<workspace>/investigations/<lead>/` **as you
+find them**. Use the absolute workspace path the orchestrator gave you. This is what lets a later (or
+post-crash) session resume your work instead of repeating it — it matters as much as your final return.

@@ -9,7 +9,7 @@
 ## Status
 
 - **Company:** <name>
-- **Workspace:** `/home/OFFA/hunt/<company>/`
+- **Workspace:** `$HOME/hunt/<company>/`
 - **Program / platform:** <from `SCOPE.md`>
 - **Scope type:** <single domain | wildcard | pre-defined list | pre-collected subdomains>
 - **Main application(s):** <the app(s) with a real login and app-specific logic — `CLAUDE.md`
@@ -44,11 +44,11 @@
 
 | what | where | present? |
 |---|---|---|
-| VPS connection (host + key) | `/home/OFFA/bugbounty/state/vps.md` | <yes/no> |
-| Gmail App Password (OTP retrieval) | `/home/OFFA/bugbounty/state/gmail_credentials.md` | <yes/no> |
-| GitHub tokens (`github-dork-agent`) | `/home/OFFA/bugbounty/state/github_tokens.env` | <yes/no> |
-| VirusTotal key (`virustotal-exposure-agent`) | `/home/OFFA/bugbounty/state/virustotal.env` | <yes/no> |
-| Google CSE key (`dorks-agent`, optional) | `/home/OFFA/bugbounty/state/google_cse.md` | <yes/no> |
+| VPS connection (host + key) | `$HOME/bugbounty/state/vps.md` | <yes/no> |
+| Gmail App Password (OTP retrieval) | `$HOME/bugbounty/state/gmail_credentials.md` | <yes/no> |
+| GitHub tokens (`github-dork-agent`) | `$HOME/bugbounty/state/github_tokens.env` | <yes/no> |
+| VirusTotal key (`virustotal-exposure-agent`) | `$HOME/bugbounty/state/virustotal.env` | <yes/no> |
+| Google CSE key (`dorks-agent`, optional) | `$HOME/bugbounty/state/google_cse.md` | <yes/no> |
 | `agent-browser` installed | `command -v agent-browser` | <yes/no> |
 
 - **VPS working dir:** `~/hunt/<company>/` — raw output stays there; pull only what you analyze

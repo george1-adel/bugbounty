@@ -32,7 +32,7 @@ state/google_cse.md
 state/virustotal.env
 
 # Per-engagement archives (real target COVERAGE/recon). Engagement data lives outside the repo
-# (/home/OFFA/hunt/<company>/) — never version-controlled.
+# ($HOME/hunt/<company>/) — never version-controlled.
 state/archive/
 
 # Per-engagement recon artifacts (real target subdomains/endpoints/paths). Working state only —
@@ -64,3 +64,6 @@ reports/*
 /mass.txt
 /Apache.txt
 /Nginx-txt.txt
+/Open-Redirect.txt
+/csrf-test.txt
+/LDAP-Injection-test-txt

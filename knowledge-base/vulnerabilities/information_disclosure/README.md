@@ -398,7 +398,7 @@ disclosure:
   this repo): `testing-for-sensitive-data-exposure` (SKILL.md + `references/api-reference.md`),
   `exploiting-excessive-data-exposure-in-api` (SKILL.md + `references/api-reference.md`), and
   `hunt-information-disclosure` (SKILL.md) — originally at
-  `/home/OFFA/Desktop/information_disclosure_skills.md`
+  `$HOME/Desktop/information_disclosure_skills.md`
 
 ---
 

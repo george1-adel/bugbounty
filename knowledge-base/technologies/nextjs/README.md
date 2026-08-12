@@ -53,17 +53,30 @@ Surface that exists *because* it's Next.js — look for these specifically:
 
 ## Known Weaknesses & Version-Specific Issues
 
-### CVE-2025-29927 — Middleware authorization bypass (`x-middleware-subrequest`)
-If authorization is enforced **in middleware**, affected releases (**< 12.3.5 / 13.5.9 / 14.2.25 /
-15.2.3**) can be bypassed by injecting the `x-middleware-subrequest` header — the framework skips
-middleware recursion and returns the protected page. Baseline is usually a `307` redirect to a login
-route (e.g. `/api/auth/signin`); a long repeated value flips it to `200`:
+### CVE-2025-29927 — Middleware authorization bypass (`x-middleware-subrequest`, CVSS 9.1)
+If authorization (or CSP, or a rewrite) is enforced **in middleware**, affected releases
+(**11.1.4–15.2.2**; fixed **15.2.3 / 14.2.25 / 13.5.9 / 12.3.5**) can be bypassed by injecting the
+`x-middleware-subrequest` header — the framework thinks it's an internal subrequest, skips the
+middleware, and returns the protected page. Baseline is usually a `307` redirect to a login route
+(e.g. `/api/auth/signin`); the bypass flips it to `200`:
 ```
-curl -i "http://target/docs" \
+curl -i "http://target/dashboard/admin" \
   -H "x-middleware-subrequest: middleware:middleware:middleware:middleware:middleware"
 ```
-Authenticated pages pull many subresources, so add the header to **every** request (Match/Replace
-with an empty match) to keep assets from redirecting.
+The header **value is version-dependent** — try in order (full list in
+`payloads/middleware_bypass_cve-2025-29927.txt`): pre-12.2 legacy convention uses the middleware file
+path (`pages/_middleware`, nested `pages/dashboard/_middleware` matching route depth); 12.2–15.2.2 use
+`middleware` / `src/middleware`; **15.x** needs it repeated **5×** (`middleware:middleware:…`) to
+exceed `MAX_RECURSION_DEPTH`. Authenticated pages pull many subresources, so add the header to
+**every** request (Match/Replace with an empty match) to keep assets from redirecting.
+
+Same bypass, two other impacts: **CSP bypass** — if middleware sets `Content-Security-Policy`, the
+skip drops it (confirm the header is *missing* on the bypassed response → re-enables CSP-blocked XSS);
+**cache-poisoning DoS** — aim it at a middleware-fronted route with **no page** behind it (rewrite-only)
+so the bypassed request 404/500s; a CDN-cacheable error then denies the route to everyone (re-request
+*without* the header to confirm the cached error). **DoS: authorized + non-critical routes only** —
+never poison a live production root. False positives: no middleware, Vercel/Netlify edge (opt-in fix
+applied), or already patched — pin the version from `__NEXT_DATA__` first.
 
 ### CVE-2025-55182 — RSC Flight deserialization → RCE (critical)
 App Router deployments exposing Server Actions on **`react-server-dom-webpack` 19.0.0–19.2.0**

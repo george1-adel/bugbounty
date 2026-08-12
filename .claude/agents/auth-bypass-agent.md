@@ -68,3 +68,12 @@ See `knowledge-base/methodology/burp_mcp.md`.
   or `registration-otp-2fa-bypass-agent`
 
 Do not file a report yourself. Do not spawn other agents.
+
+## Checkpointing — write progress to disk as you go (crash-durable)
+
+Your context is ephemeral: if the machine stops mid-run, anything only in your head is lost and your
+work would restart from zero. So **checkpoint continuously into the engagement-brain**, not just in your
+final return: append facts to `<workspace>/observations.tsv`, bounded runs to `<workspace>/runs.tsv`, and
+drop working notes/artifacts for any promising lead into `<workspace>/investigations/<lead>/` **as you
+find them**. Use the absolute workspace path the orchestrator gave you. This is what lets a later (or
+post-crash) session resume your work instead of repeating it — it matters as much as your final return.

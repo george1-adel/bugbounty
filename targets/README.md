@@ -1,16 +1,16 @@
 # `targets/` — the engagement-brain template
 
 This directory holds **one thing**: the scaffold for a single engagement's working directory —
-what `CLAUDE.md` calls the *engagement workspace*, `/home/OFFA/hunt/<company>/`.
+what `CLAUDE.md` calls the *engagement workspace*, `$HOME/hunt/<company>/`.
 
 It is **tooling**, not target data. Nothing real is ever written here.
 
 ```
-/home/OFFA/bugbounty/targets/_template/   ← this template (in the repo, versioned)
+$HOME/bugbounty/targets/_template/   ← this template (in the repo, versioned)
               │
               │  copied at the start of a new engagement
               ▼
-/home/OFFA/hunt/<company>/                ← the live workspace (outside the repo, never versioned)
+$HOME/hunt/<company>/                ← the live workspace (outside the repo, never versioned)
 ```
 
 ## Why this exists
@@ -29,11 +29,11 @@ same conclusions.
 At the start of a new engagement, the orchestrator copies the template and fills the placeholders:
 
 ```bash
-mkdir -p /home/OFFA/hunt/<company>
-cp -r /home/OFFA/bugbounty/targets/_template/. /home/OFFA/hunt/<company>/
+mkdir -p $HOME/hunt/<company>
+cp -r $HOME/bugbounty/targets/_template/. $HOME/hunt/<company>/
 ```
 
-Then every sub-agent is handed `/home/OFFA/hunt/<company>/` as its workspace root, exactly as
+Then every sub-agent is handed `$HOME/hunt/<company>/` as its workspace root, exactly as
 `CLAUDE.md` already requires. Every `state/…` and `reports/…` path in the agent files resolves
 inside it unchanged — the template keeps our existing names, it does not rename our contract.
 

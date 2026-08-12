@@ -15,11 +15,11 @@ or dispatched against.
 2. Create the workspace and scaffold it from the template:
 
    ```bash
-   mkdir -p /home/OFFA/hunt/<company>
-   cp -r /home/OFFA/bugbounty/targets/_template/. /home/OFFA/hunt/<company>/
+   mkdir -p $HOME/hunt/<company>
+   cp -r $HOME/bugbounty/targets/_template/. $HOME/hunt/<company>/
    ```
 
-3. Fill `/home/OFFA/hunt/<company>/SCOPE.md` — the full scope form lives there: program, reward
+3. Fill `$HOME/hunt/<company>/SCOPE.md` — the full scope form lives there: program, reward
    grid, authorized assets, the non-qualifying list, rules of engagement, and standing decisions.
    See `targets/README.md` for what every file in the workspace is for.
 4. Record the engagement in `targets/TARGETS.md`.

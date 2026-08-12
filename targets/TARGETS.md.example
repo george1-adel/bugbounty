@@ -11,7 +11,7 @@
 | company | workspace | program / platform | scope type | status | last touched |
 |---|---|---|---|---|---|
 <!-- example row (not data):
-| acme | /home/OFFA/hunt/acme/ | Acme BBP — HackerOne | wildcard *.acme.com | active | 2026-01-31 |
+| acme | $HOME/hunt/acme/ | Acme BBP — HackerOne | wildcard *.acme.com | active | 2026-01-31 |
 -->
 
 `scope type` — one of: `single domain` · `wildcard / open scope` · `pre-defined list` ·
