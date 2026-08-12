@@ -1,0 +1,45 @@
+# CSRF token-validation bypass checklist. For each, baseline = the intended request WITH a valid token.
+# Try these against the state-changing endpoint; a 200 + persisted change = bypass.
+
+# --- 1. Token not validated when the parameter is ABSENT (remove the whole param, not just the value) ---
+POST /password_change            (body)  new_password=abc123
+#   -> validation is often "if token present: check" — omitting it skips the check entirely.
+
+# --- 2. Empty value accepted (param exists, content unchecked) ---
+POST /admin/users/role           (body)  username=guest&role=admin&csrf=
+
+# --- 3. Token NOT tied to the session (global pool) ---
+#   Log in as YOURSELF, copy your valid token, use it in the victim PoC. If accepted for the victim,
+#   it's not session-bound -> reliable cross-victim CSRF and makes stored CSRF work with one token.
+
+# --- 4. Weak integrity / reuse (fixed-per-account or reusable token) ---
+#   Grab an old token from a previous request and replay it in the forged request.
+
+# --- 5. Static + dynamic split ---
+#   token "837456mzy29jkd911139" vs "837456mzy29jkd337221" -> "837456mzy29jkd" is static.
+#   Send only the static part (or a constant) — some checks compare only the static half.
+
+# --- 6. Predictable / decryptable ---
+#   Analyze length/encoding/structure. If it's a hash of username/email/timestamp -> forge it.
+#   Try to decrypt if it looks like a hash.
+
+# --- 7. Method-conditioned (token only checked on POST) -> re-issue as GET (see header_method_bypasses) ---
+
+# --- 8. Custom-header token ---
+#   a) Drop the custom header AND the token entirely.
+#   b) Send the header with a DIFFERENT token of the SAME length.
+#   If either is accepted -> the header/token isn't really validated.
+
+# --- 9. Double-submit cookie (token in a cookie AND a param, no server-side binding) ---
+# valid:   Cookie: session=...; csrf_token=AAAA        body: ...&csrf_token=AAAA
+# invalid: Cookie: session=...; csrf_token=BBBB        body: ...&csrf_token=AAAA   (mismatch -> reject)
+# bypass:  Cookie: session=...; csrf_token=not_a_real_token   body: ...&csrf_token=not_a_real_token
+#   -> if the server only compares cookie==param, matching attacker values pass. Need a way to SET the
+#      victim's csrf cookie (CRLF Set-Cookie via <img>, or a subdomain cookie write). See poc #5.
+
+# --- 10. Token verified only against a cookie you can plant (CRLF) ---
+#   Chain CRLF on TARGET: <img src="https://TARGET/?q=x%0d%0aSet-Cookie:%20csrf=KNOWN"> sets the cookie,
+#   then submit the form with csrf=KNOWN. FAILS if token is bound to the session cookie (self-attack).
+
+# --- 11. User-Agent quirk ---
+#   Some apps skip anti-CSRF for mobile/tablet User-Agents. Try a mobile UA.

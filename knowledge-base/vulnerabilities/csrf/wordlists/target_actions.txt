@@ -1,0 +1,31 @@
+# High-value state-changing actions to prioritize for CSRF (map recon's endpoints.md against these).
+# CSRF impact = the action's impact. Top group is high/critical; bottom is low.
+
+# --- account-takeover-grade (high/critical) ---
+change email
+change password
+change phone / recovery contact
+add / change payment method
+make transaction / transfer balance
+change user role or permissions          # privilege escalation
+enable/disable 2FA / change security question
+change security settings
+add API key / OAuth app / webhook
+
+# --- account integrity (medium) ---
+profile / PII change
+subscription / plan change
+delete / suspend account
+third-party integration actions (connect/disconnect)
+
+# --- also test (auth flows) ---
+login                                     # login CSRF -> chain stored XSS
+password reset (request + confirm)
+registration / invite
+
+# --- low impact ---
+logout (forced)
+add-to-cart
+like / follow / vote
+comment / post content
+submit support ticket / feedback
