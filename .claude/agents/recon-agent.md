@@ -193,3 +193,14 @@ into the repo. You do own writing `state/session.md`, `state/browser_auth.json`,
 `state/attack-surface/endpoints.md`, and the `state/attack-surface/<function>/` directories — that's
 the session-bootstrap and asset-mapping work described above. You do NOT write to `reports/` or `state/COVERAGE.md` — hand your map back
 to the orchestrator in your final output, which owns updating that shared dispatch-tracking state.
+
+## Checkpointing — write progress to disk as you go (crash-durable)
+
+Your context is ephemeral: if the machine stops mid-run, anything only in your head is lost and your
+work would restart from zero. So **checkpoint continuously**. Keep a progress file at the exact path the
+orchestrator names in your task — `<workspace>/state/agents/<this-agent>__<scope-slug>.md` — and
+**append to it as you work**: what you're testing now, each result/candidate the moment you find it,
+the concrete request/evidence, and how far you've gotten. Use the absolute workspace path you were
+given. This file is what lets a later (or post-crash) session resume your work instead of repeating it —
+it matters as much as your final return. If an Obsidian MCP tool is available to you, mirror the same
+note there too, but the on-disk file is the source of truth; never rely on the MCP being up.

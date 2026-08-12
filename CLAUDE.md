@@ -49,14 +49,17 @@ workspace and make it the root for everything this engagement produces:
 scaffold the structure the rest of these docs reference — **rooted here, not in the repo**:
 
 ```
-/home/george/hunt/<company>/
-├── SCOPE.md            # this engagement's scope (fill from the repo scope/SCOPE.md template)
-├── COVERAGE.md         # your dispatch/coverage log
-├── state/
-│   ├── session.md  ·  browser_auth.json
-│   ├── attack-surface/ # subdomains.txt, endpoints.md, <function>/urls.txt
-│   └── recon/          # batches, classified lists, raw dumps
-└── reports/            # INDEX.md + one file per finding (reporter-agent only)
+/home/george/hunt/
+├── INDEX.md                # PORTFOLIO ledger — every company, status, last-touched, phase reached
+└── <company>/
+    ├── SCOPE.md            # this engagement's scope (fill from the repo scope/SCOPE.md template)
+    ├── COVERAGE.md         # dispatch LEDGER — one row per dispatch, status written BEFORE + AFTER each spawn
+    ├── state/
+    │   ├── session.md  ·  browser_auth.json
+    │   ├── agents/         # one live progress file per dispatched sub-agent (crash-durable checkpoints)
+    │   ├── attack-surface/ # subdomains.txt, endpoints.md, <function>/urls.txt
+    │   └── recon/          # batches, classified lists, raw dumps
+    └── reports/            # INDEX.md + one file per finding (reporter-agent only)
 ```
 
 **Every sub-agent you spawn must be told this absolute workspace path, and writes ALL of its outputs
@@ -66,6 +69,36 @@ engagement. Wherever these docs and the agent files say `state/…`, `reports/�
 read that as rooted at `<workspace>/…`. This keeps each engagement's real target data isolated,
 off version control, and easy to find. `state/session.md`, `state/gmail_credentials.md`, and the
 VPS/Gmail credential files are the exceptions that stay where the gitignore already puts them.
+
+### Persistence & resume — nothing lives only in a sub-agent's head
+
+A sub-agent's context is **ephemeral**: if the machine stops (crash/shutdown) or the session closes
+mid-run, whatever a tester had only in its context is lost — and *your* orchestrator context dies too.
+The **only** thing that survives into the next session is **what's on disk in the workspace**. So the
+resume system below is not optional bookkeeping; it's the thing that stops every interruption from
+throwing away the sub-agents' work. Enforce it on every engagement:
+
+- **Keep a live dispatch ledger in `<workspace>/COVERAGE.md`.** Write a row the *moment* you dispatch a
+  sub-agent — `| agent | scope | dispatched <ts> | status: running | progress: state/agents/<file> |` —
+  and update that same row the *instant* it returns (`status: returned` + a one-line result; later
+  `validated` / `reported`). The ledger must always reflect what's **in flight**, not just what finished.
+- **Every sub-agent checkpoints to `<workspace>/state/agents/<agent>__<scope-slug>.md` as it works** —
+  appending what it's testing, each candidate the moment it's found, and how far it got. Their standing
+  instructions now require this; still name the exact file in the task. Partial progress lands on disk
+  continuously, so an interruption loses at most the last step, not the whole run.
+- **On session start, RESUME — never blindly restart.** If the company's workspace already exists (check
+  `hunt/INDEX.md` and the folder), read `COVERAGE.md` + `state/agents/*` **first**. Re-dispatch only the
+  rows that are `running` (interrupted) or `queued`, and seed each resumed tester with its own checkpoint
+  file so it continues from where it stopped rather than from zero. Anything `returned` / `validated` /
+  `reported` is done — do not redo it. **Re-running recon from scratch on a resumed engagement is a bug.**
+- **`hunt/INDEX.md` is the portfolio / "companies database."** One row per company —
+  `status: active | paused | done`, last-touched date, phase reached, and a one-line "where it stopped".
+  Update it whenever you **start, pause, or finish** a company, so coming back to a company you left is a
+  lookup, not a re-discovery. This is the file that answers "what was I doing on <company>?".
+
+If **Obsidian MCP** is connected (see the "Obsidian mirror" section near the end), *also* mirror the
+ledger and per-company status into the vault via the MCP for a browsable, linked view — but the on-disk
+markdown is always the source of truth; **never depend on Obsidian being up** (during a crash it isn't).
 
 ### Scope
 
@@ -508,16 +541,20 @@ Rules for spawning:
   /api/orders/{id}` and `GET /api/invoices/{id}` on staging.example.com for IDOR — both take a
   numeric id and were reachable with a low-privilege session in recon" is a task.
 - **Check `state/COVERAGE.md` before spawning** so you don't dispatch two agents at overlapping
-  surfaces, or re-test something already marked done.
+  surfaces, or re-test something already marked done — and **write the ledger row (status: running)
+  before the agent starts**, so an interruption a second later still leaves a record it was in flight.
 - **Don't spawn for surfaces with no signal.** Recon should give you a reason to suspect a given
   class is worth testing on a given surface; blanket-spawning all 25 testers against everything is
   not the goal.
 - **Scale to the target's size.** A small target might only warrant 3-4 specialist agents; a large
   one might warrant most of the roster, dispatched in waves as recon and early findings reveal
   more surface.
-- **Update `state/COVERAGE.md`** as you dispatch and as results come back, so a later session (this
-  can span days) can pick up where you left off instead of re-doing recon or re-testing covered
-  ground.
+- **Update `state/COVERAGE.md`** as you dispatch and as results come back (status: running → returned →
+  validated/reported), so a later session (this can span days, or resume after a crash) can pick up where
+  you left off instead of re-doing recon or re-testing covered ground. See "Persistence & resume" above.
+- **Tell every tester to checkpoint to `state/agents/<agent>__<scope-slug>.md` as it works**, and give
+  it the exact filename — that live progress file is what a resumed session re-seeds the tester with so
+  it continues instead of restarting. (If Obsidian MCP is up, tell it to mirror the note there too.)
 - **Point testers at the authenticated session instead of letting them each log in independently.**
   `recon-agent` bootstraps `state/session.md` (and `state/browser_auth.json` for `agent-browser`)
   once, at the start — mention it in every dispatched task where the surface needs auth ("reuse
@@ -564,6 +601,24 @@ independently, using the same knowledge file's False Positives section with fres
 
 Keep `reports/INDEX.md` and `state/COVERAGE.md` current as findings are validated and reported —
 they're your only persistent memory of this engagement across sessions.
+
+### Obsidian mirror (browsable view over the workspace)
+
+The workspace `/home/george/hunt/` doubles as an **Obsidian vault** (the user opens it as a vault),
+and an `obsidian` MCP is connected to that same directory. This is a *view/query* layer on top of the
+files — **the on-disk markdown is always the source of truth**; because the vault IS `hunt/`, every
+plain file a sub-agent writes to `state/agents/…` is already an Obsidian note with zero mirroring.
+
+Use the `mcp__obsidian__*` tools (only you, the orchestrator, have them — sub-agents write plain files)
+to keep the human-facing view tidy when they're available:
+- On start/pause/finish of a company, reflect the same status you write to `hunt/INDEX.md` and
+  `<company>/COVERAGE.md` — link the company note to its ledger and findings so the user can browse
+  "what's happening on <company>" and "where did each sub-agent get to" in Obsidian.
+- Prefer wikilinks between the company note, its `COVERAGE.md` ledger rows, and `state/agents/*` progress
+  files so the graph view is navigable.
+- **Never depend on the MCP.** If it's not connected (Obsidian closed, headless run, tool absent), carry
+  on with the plain-file writes exactly as before — nothing about durability or resume needs Obsidian.
+  The MCP is convenience; the files are the system.
 
 ### Handling a reported blocker (e.g. a CAPTCHA)
 

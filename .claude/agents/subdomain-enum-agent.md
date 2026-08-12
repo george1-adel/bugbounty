@@ -51,3 +51,14 @@ into it further or treat it as in-scope.
 
 Do not test, fingerprint, or map anything beyond producing this list. Do not spawn other agents —
 you don't have the tool for it, and this is a deliberately narrow, single-purpose agent.
+
+## Checkpointing — write progress to disk as you go (crash-durable)
+
+Your context is ephemeral: if the machine stops mid-run, anything only in your head is lost and your
+work would restart from zero. So **checkpoint continuously**. Keep a progress file at the exact path the
+orchestrator names in your task — `<workspace>/state/agents/<this-agent>__<scope-slug>.md` — and
+**append to it as you work**: what you're testing now, each result/candidate the moment you find it,
+the concrete request/evidence, and how far you've gotten. Use the absolute workspace path you were
+given. This file is what lets a later (or post-crash) session resume your work instead of repeating it —
+it matters as much as your final return. If an Obsidian MCP tool is available to you, mirror the same
+note there too, but the on-disk file is the source of truth; never rely on the MCP being up.
